@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pomodoro sincronizado</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f4;--fg:#14232c;--mute:#5b6e79;--track:#d3dde2;--acc:#0b7f86;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081116;--fg:#e6f1f4;--mute:#7e95a0;--track:#172730;--acc:#4fd1d9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#081116;--fg:#e6f1f4;--mute:#7e95a0;--track:#172730;--acc:#4fd1d9;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:Outfit,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+body.brk{--acc:#d9902f}
+button,input{font:inherit;color:inherit;background:none;border:1px solid var(--track);border-radius:99px;padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc)}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+nav button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+#dial{position:relative;width:min(86vw,62vh);aspect-ratio:1;border:0;padding:0;border-radius:50%}
+svg{width:100%;height:100%;transform:rotate(-90deg)}
+circle{fill:none;stroke-width:2.5;stroke:var(--track)}
+#arc{stroke:var(--acc);stroke-linecap:round}
+#time{position:absolute;inset:0;display:grid;place-content:center;font-weight:200;font-size:min(23vw,16vh);font-variant-numeric:tabular-nums}
+#go{background:var(--acc);border-color:var(--acc);color:var(--bg);min-width:130px}
+#status{color:var(--mute);font-size:.85rem;text-align:center;padding:0 16px}
+#code{width:150px;padding:8px}
+input{width:64px;text-align:center;padding:4px}
+label,summary{color:var(--mute);font-size:.9rem}summary{cursor:pointer;text-align:center;margin-bottom:8px}
+body.clean>:not(#dial){display:none}body.clean #dial{width:min(96vw,94vh)}body.clean #time{font-size:min(26vw,25vh)}
+</style>
+</head>
+<body>
+<form class="row" id="pair"><input id="code" placeholder="Código" maxlength="30" autocomplete="off" aria-label="Código"><button>Conectar</button></form>
+<nav>
+<button data-m="work">Enfoque</button><button data-m="short">Descanso corto</button><button data-m="long">Descanso largo</button>
+</nav>
+<button id="dial" aria-label="Mostrar solo el reloj">
+<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle id="arc" cx="50" cy="50" r="47" pathLength="1" stroke-dasharray="1"/></svg>
+<span id="time">25:00</span>
+</button>
+<div class="row"><button id="go">Iniciar</button><button id="reset">Reiniciar</button></div>
+<details><summary>Ajustar minutos</summary><div class="row">
+<label>Enfoque <input type="number" min="1" max="180" data-d="work"></label>
+<label>Corto <input type="number" min="1" max="60" data-d="short"></label>
+<label>Largo <input type="number" min="1" max="90" data-d="long"></label>
+</div></details>
+<div id="status">Poné el mismo código en los dos dispositivos.</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+let S={mode:"work",running:false,end:0,left:1500,d:{work:25,short:5,long:15},n:0};
+let ready=true,audio,lock,peer,host=true,conns=[],code="",timer;
+const full=()=>S.d[S.mode]*60;
+const left=()=>S.running?Math.max(0,Math.ceil((S.end-Date.now())/1000)):S.left;
+const status=t=>$("#status").textContent=t;
+const packet=()=>({...S,left:left()});
+function apply(x){S={...x,d:{...x.d},end:Date.now()+x.left*1000};store();render()}
+function store(){try{localStorage.setItem("pomo",JSON.stringify(S))}catch(e){}}
+function save(){
+  render();store();
+  conns.forEach(c=>c.open&&c.send(packet()));
+}
+function setMode(m){S.mode=m;S.running=false;S.left=S.d[m]*60;save()}
+function beep(){
+  if(!audio)return;
+  [0,.3,.6].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime+t;
+    o.frequency.value=880;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+.25);
+    o.connect(g).connect(audio.destination);o.start(a);o.stop(a+.25)});
+}
+let prev="work";
+function render(){
+  if(S.mode!==prev){if(S.auto)beep();prev=S.mode;S.auto=false}
+  const l=left(),txt=String(Math.floor(l/60)).padStart(2,"0")+":"+String(l%60).padStart(2,"0");
+  $("#time").textContent=txt;document.title=txt+" · Pomodoro";
+  $("#arc").style.strokeDashoffset=1-Math.min(1,l/full());
+  $("#arc").style.opacity=l?1:0;
+  $("#go").textContent=S.running?"Pausar":"Iniciar";
+  document.body.classList.toggle("brk",S.mode!=="work");
+  all("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.mode));
+  all("input[data-d]").forEach(i=>{if(i!==document.activeElement)i.value=S.d[i.dataset.d]});
+}
+function tick(){
+  if(host&&S.running&&left()===0){
+    if(S.mode==="work")S.n++;
+    S.auto=true;S.mode=S.mode!=="work"?"work":S.n%4?"short":"long";S.running=false;S.left=S.d[S.mode]*60;save();S.auto=false;
+  }else render();
+}
+function wake(){
+  if(!audio)try{audio=new AudioContext()}catch(e){}
+  audio&&audio.resume();
+  if(navigator.wakeLock&&(!lock||lock.released))navigator.wakeLock.request("screen").then(x=>lock=x).catch(()=>{});
+}
+document.addEventListener("click",wake);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(lock)wake();tick()}});
+function act(m){
+  if(!host){const c=conns[0];if(c&&c.open)c.send(m);else status("Reconectando, probá de nuevo en unos segundos.");return}
+  if(m.t==="go"){const l=left();S.running=!S.running;if(S.running)S.end=Date.now()+l*1000;else S.left=l;save()}
+  else if(m.t==="mode"&&m.v in S.d)setMode(m.v);
+  else if(m.t==="min"&&m.k in S.d){S.d[m.k]=Math.min(180,Math.max(1,Math.round(+m.v)||1));if(m.k===S.mode)setMode(m.k);else save()}
+}
+$("#go").onclick=()=>act({t:"go"});
+$("#reset").onclick=()=>act({t:"mode",v:S.mode});
+all("nav button").forEach(b=>b.onclick=()=>act({t:"mode",v:b.dataset.m}));
+all("input[data-d]").forEach(i=>i.onchange=()=>act({t:"min",k:i.dataset.d,v:i.value}));
+$("#dial").onclick=()=>document.body.classList.toggle("clean");
+function retry(){clearTimeout(timer);status("Reconectando…");timer=setTimeout(connect,2000+Math.random()*2000)}
+function connect(){
+  clearTimeout(timer);if(peer)peer.destroy();conns=[];
+  if(!window.Peer){status("No cargó PeerJS. Revisá internet y recargá.");return}
+  const id="pomo-arq7x-"+code,p=peer=new Peer(id);host=true;
+  status("Conectando…");
+  p.on("open",()=>status("Listo. Poné el mismo código en el otro dispositivo."));
+  p.on("connection",c=>{
+    c.on("open",()=>{conns.push(c);c.send(packet());status("Dispositivo conectado.")});
+    c.on("data",m=>act(m));
+    c.on("close",()=>{conns=conns.filter(x=>x!==c);status("El otro dispositivo se desconectó.")});
+  });
+  p.on("disconnected",()=>{if(p===peer&&!p.destroyed)p.reconnect()});
+  p.on("error",e=>{
+    if(p!==peer)return;
+    if(e.type==="unavailable-id")join(id);else retry();
+  });
+}
+function join(id){
+  peer.destroy();host=false;const p=peer=new Peer();
+  p.on("open",()=>{
+    const c=p.connect(id,{reliable:true});conns=[c];
+    timer=setTimeout(connect,10000);
+    c.on("open",()=>{clearTimeout(timer);status("Conectado. Tocá el círculo para ver solo el reloj.")});
+    c.on("data",apply);
+    c.on("close",()=>{if(p===peer)retry()});
+  });
+  p.on("error",()=>{if(p===peer)retry()});
+}
+$("#pair").onsubmit=e=>{
+  e.preventDefault();code=$("#code").value.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+  if(!code)return status("Escribí un código con letras o números.");
+  try{localStorage.setItem("pomoCode",code)}catch(x){}
+  connect();
+};
+try{
+  const x=JSON.parse(localStorage.getItem("pomo"));if(x&&x.d){S=x;prev=S.mode}
+  code=localStorage.getItem("pomoCode")||"";
+}catch(e){}
+if(code){$("#code").value=code;connect()}
+setInterval(tick,250);render();
+</script>
+</body>
+</html>
