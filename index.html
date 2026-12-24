@@ -43,6 +43,9 @@ body>#stats{position:fixed;opacity:1;pointer-events:auto;width:min(92vw,360px);m
 #month span{padding:6px 0;border-radius:8px}
 body>#full{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:58px;width:38px;height:38px;padding:0;font-size:1.2rem;opacity:.75}
 body>#full[hidden]{display:none}
+body>#hello{position:fixed;width:min(90vw,320px);border:1px solid var(--track);border-radius:22px;background:#1c1836;color:var(--fg);padding:18px;text-align:center}
+#hello::backdrop{background:rgba(8,6,20,.55)}
+body>dialog:not(#forest){opacity:1!important;pointer-events:auto!important}
 </style>
 </head>
 <body>
@@ -62,10 +65,17 @@ body>#full[hidden]{display:none}
 </div></details>
 <button id="full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
 <button id="more" aria-label="Registro">⋮</button>
+<dialog id="hello">
+<p>¿Activamos las campanadas y las notificaciones?</p>
+<div class="row"><button id="yes">Permitir</button><button id="no">Sin sonido</button></div>
+</dialog>
 <dialog id="stats">
 <div id="today"></div>
 <h2 id="wt"></h2><div id="week"></div>
 <h2 id="mt"></h2><div id="month"></div>
+<h2>Sonido y avisos</h2>
+<div class="row"><button id="sound"></button><button id="test">Probar</button><button id="notif">Activar notificaciones</button></div>
+<label>Volumen <input type="range" id="vol" min="0" max="100" style="width:180px;vertical-align:middle"></label>
 <h2>Conectar dispositivos</h2>
 <form class="row" id="pair"><input id="code" placeholder="Código" maxlength="30" autocomplete="off" aria-label="Código"><button>Conectar</button></form>
 <div id="status">Poné el mismo código en los dos dispositivos.</div>
@@ -116,11 +126,20 @@ function save(){
   conns.forEach(c=>c.open&&c.send(packet()));
 }
 function setMode(m){S.mode=m;S.running=false;S.left=S.d[m]*60;save()}
-function beep(){
-  if(!audio)return;
-  [0,.3,.6].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime+t;
-    o.frequency.value=880;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+.25);
-    o.connect(g).connect(audio.destination);o.start(a);o.stop(a+.25)});
+let snd={on:true,vol:30};
+try{snd={...snd,...JSON.parse(localStorage.getItem("pomoSound"))}}catch(e){}
+function chime(mode){
+  if(!audio||!snd.on||!snd.vol)return;
+  const notes={work:[523,659,784],short:[784,659],long:[784,659,523]}[mode],level=.3*Math.pow(snd.vol/100,2);
+  notes.forEach((f,i)=>[[1,1],[2,.25],[3,.08]].forEach(([mult,amp])=>{
+    const o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime+.05+i*.45;
+    o.frequency.value=f*mult;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(level*amp,a+.03);
+    g.gain.exponentialRampToValueAtTime(.0001,a+1.8);o.connect(g).connect(audio.destination);o.start(a);o.stop(a+1.9);
+  }));
+}
+function notify(mode){
+  const text={work:"Terminó el descanso. A enfocarse.",short:"Enfoque terminado. Descanso corto.",long:"Enfoque terminado. Descanso largo."}[mode];
+  try{if(window.Notification&&Notification.permission==="granted")new Notification("Pomodoro",{body:text,tag:"pomodoro"})}catch(e){}
 }
 const R=window.THREE;let F=null;
 function mesh(geo,color,parent,x=0,y=0,z=0){
@@ -273,9 +292,11 @@ function grow(l){
     if(!T.on)T.p=0;
   });
 }
-let prev="work";
+let prev="work",wasRunning=null;
 function render(){
-  if(S.mode!==prev){if(S.auto)beep();prev=S.mode;S.auto=false}
+  if(S.mode!==prev){if(S.auto){chime(S.mode);notify(S.mode)}prev=S.mode}
+  else if(S.running&&wasRunning===false)chime(S.mode);
+  wasRunning=S.running;
   const l=left(),txt=String(Math.floor(l/60)).padStart(2,"0")+":"+String(l%60).padStart(2,"0");
   $("#time").textContent=txt;grow(l);document.title=txt+" · Pomodoro";
   $("#arc").style.strokeDashoffset=1-Math.min(1,l/full());
@@ -312,7 +333,7 @@ $("#full").onclick=()=>{
   const r=on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):enter.call(root);
   if(r)r.catch(()=>status("El navegador no permitió la pantalla completa."));
 };
-$("#more").onclick=()=>{drawStats();$("#msg").textContent="";$("#stats").showModal()};
+$("#more").onclick=()=>{drawStats();$("#msg").textContent="";$("#stats").showModal();$("#stats").scrollTop=0};
 $("#close").onclick=()=>$("#stats").close();
 $("#down").onclick=()=>{
   const a=document.createElement("a");
@@ -330,6 +351,22 @@ $("#file").onchange=async e=>{
     drawStats();$("#msg").textContent="Registro cargado.";
   }catch(err){$("#msg").textContent="Ese archivo no es un registro de este Pomodoro."}
 };
+function drawSound(){
+  $("#sound").textContent=snd.on?"Sonido: activado":"Sonido: apagado";$("#vol").value=snd.vol;
+  const N=window.Notification,p=N&&N.permission;
+  $("#notif").textContent=!N?"Sin notificaciones aquí":p==="granted"?"Notificaciones activadas":p==="denied"?"Notificaciones bloqueadas":"Activar notificaciones";
+  try{localStorage.setItem("pomoSound",JSON.stringify(snd))}catch(e){}
+}
+function askNotify(){
+  try{if(window.Notification&&Notification.permission==="default")Promise.resolve(Notification.requestPermission()).then(drawSound)}catch(e){}
+}
+$("#sound").onclick=()=>{snd.on=!snd.on;drawSound()};
+$("#vol").oninput=e=>{snd.vol=+e.target.value;drawSound()};
+$("#test").onclick=()=>{wake();chime("work")};
+$("#notif").onclick=askNotify;
+$("#yes").onclick=()=>{snd.on=true;wake();askNotify();drawSound();chime("work");$("#hello").close()};
+$("#no").onclick=()=>{snd.on=false;drawSound();$("#hello").close()};
+const showHello=snd.on;drawSound();if(showHello)$("#hello").showModal();
 $("#go").onclick=()=>act({t:"go"});
 $("#reset").onclick=()=>act({t:"mode",v:S.mode});
 all("nav button").forEach(b=>b.onclick=()=>act({t:"mode",v:b.dataset.m}));
