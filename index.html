@@ -27,9 +27,10 @@ label,summary,#status{font-size:.88rem}summary{text-align:center}#status{text-al
 details[open]>.row{margin-top:8px}
 body.idle>:not(#forest):not(#dial){opacity:0;pointer-events:none}
 @media(min-aspect-ratio:1/1){
-body{padding-right:62vw;justify-content:center;gap:2vh}
-#dial{width:min(29vw,46vh)}#time{font-size:min(7.2vw,11.5vh)}#controls{margin-top:0}
-nav,.row{padding:0 8px}nav button{padding:7px 12px;font-size:.92rem}
+body{gap:1.2vh;padding:10px 0}
+#dial{width:min(30vw,30vh)}#time{font-size:min(7.5vw,7.5vh)}
+nav button,#controls button{padding:6px 14px}
+body>details:not(#forest){position:fixed;right:12px;bottom:12px;text-align:right}
 }
 @media(max-aspect-ratio:1/1){body{padding-top:60px}#dial{width:min(64vw,28vh)}#time{font-size:min(15.5vw,7vh)}}
 body>#more{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:38px;height:38px;padding:0;font-size:1.3rem;opacity:.75}
@@ -185,8 +186,8 @@ try{
     const night=S.mode!=="work";
     if(cw&&ch){
       const wide=cw>=ch,idle=document.body.classList.contains("idle"),dial=$("#dial").getBoundingClientRect();
-      const x0=wide?cw*.38:0,y0=wide?12:dial.bottom+8;
-      const y1=wide||idle?ch-14:Math.max(y0+150,$("#controls").getBoundingClientRect().top-8);
+      const x0=0,y0=dial.bottom+8;
+      const y1=idle?ch-14:Math.max(y0+150,$("#controls").getBoundingClientRect().top-8);
       const ppu=ch/2/(.364*10),px=Math.min((cw-x0)*.96/5.1,(y1-y0)/3.8);
       const k=px/ppu,sx=(x0+cw)/2,sy=(y0+y1)/2+.55*px;
       const tx=0,ty=1.1-(sy-ch/2)/(.94*ppu),e=land.userData.ready?.08:1;
@@ -199,7 +200,7 @@ try{
     }
     stars.material.opacity=night?.9:.25;flies.material.opacity=.55+.45*Math.sin(t/500);
     flies.position.set(Math.sin(t/2300)*.3,Math.sin(t/1700)*.15,Math.cos(t/2900)*.3);
-    clouds.forEach((c,i)=>{c.visible=!night;c.position.x=((t/(5000+i*900)+i*5)%18)-9});
+    clouds.forEach((c,i)=>{c.visible=!night;const q=Math.min(1,cw/ch);c.scale.setScalar(.35+.65*q*q);c.position.x=(((t/(5000+i*900)+i*5)%18)-9)*Math.min(1,cw/ch*.8)});
     fires.forEach((f,i)=>{
       f.fl.forEach((m,j)=>m.scale.set(1+Math.sin(t/90+j+i)*.08,1+Math.sin(t/130+j*2+i*3)*.18,1));
       f.light.intensity=(night?1.6:.9)+Math.sin(t/110+i*2)*.2;
