@@ -107,6 +107,7 @@ body>#dial{width:calc(min(52vw,25vh)*var(--k))}#dial #time{transition:font-size 
 </dialog>
 <dialog id="stats">
 <div id="today"></div>
+<div class="row" style="margin-top:10px"><button id="wipe">Reiniciar todos los datos</button></div>
 <h2 id="wt"></h2><div id="week"></div>
 <h2 id="mt"></h2><div id="month"></div>
 <h2>Sonido y avisos</h2>
@@ -119,7 +120,6 @@ body>#dial{width:calc(min(52vw,25vh)*var(--k))}#dial #time{transition:font-size 
 <div class="row" style="margin-top:16px"><button id="down">Descargar JSON</button><button id="up">Cargar JSON</button><button id="close" autofocus>Cerrar</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <p id="msg" role="status"></p>
-<button id="wipe">Reiniciar todos los datos</button>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
