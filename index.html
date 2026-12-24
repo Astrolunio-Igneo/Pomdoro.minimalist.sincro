@@ -6,61 +6,44 @@
 <title>Pomodoro sincronizado</title>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f4;--fg:#14232c;--mute:#5b6e79;--track:#d3dde2;--acc:#0b7f86;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081116;--fg:#e6f1f4;--mute:#7e95a0;--track:#172730;--acc:#4fd1d9;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#081116;--fg:#e6f1f4;--mute:#7e95a0;--track:#172730;--acc:#4fd1d9;color-scheme:dark}
-*{box-sizing:border-box}html{height:100%}body{min-height:100%;margin:0;padding:16px 0}
-body{background:var(--bg);color:var(--fg);font-family:Quicksand,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
-body.brk{--acc:#d9902f}
-button,input{font:inherit;color:inherit;background:none;border:1px solid var(--track);border-radius:99px;padding:8px 16px;cursor:pointer}
+:root{--fg:#fff4e2;--acc:#ffa552;--track:rgba(255,235,210,.22);color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}html{height:100%;background:#181a3a}
+body{min-height:100%;margin:0;padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--fg);font-family:Quicksand,system-ui,sans-serif;background:linear-gradient(#2b2a5e,#8a4f7d 55%,#f09a62) fixed}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(#050819,#101b3f 60%,#233a5c);opacity:0;transition:opacity 2s}
+body.brk{--acc:#9fd4ff}body.brk::before{opacity:1}
+#forest{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+body>:not(#forest){position:relative;z-index:1;transition:opacity .8s}
+button,input,summary{font:inherit;color:inherit;background:rgba(20,16,40,.45);border:1px solid var(--track);border-radius:99px;padding:8px 16px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc)}
 nav,.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 nav button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
-#dial{position:relative;width:min(86vw,52vh);aspect-ratio:1;border:0;padding:0;border-radius:50%}
-svg{width:100%;height:100%;transform:rotate(-90deg)}
-#forest{position:absolute;inset:4%;width:92%;height:92%;border-radius:50%;pointer-events:none}
-circle{fill:none;stroke-width:2.5;stroke:var(--track)}
-#arc{stroke:var(--acc);stroke-linecap:round}
-#time{position:absolute;inset:0;display:grid;place-content:end center;padding-bottom:10%;text-shadow:0 2px 10px #000;font-weight:300;font-size:min(12vw,7vh);font-variant-numeric:tabular-nums}
-#go{background:var(--acc);border-color:var(--acc);color:var(--bg);min-width:130px}
-#status{color:var(--mute);font-size:.85rem;text-align:center;padding:0 16px}
-#code{width:150px;padding:8px}
-input{width:64px;text-align:center;padding:4px}
-label,summary{color:var(--mute);font-size:.9rem}summary{cursor:pointer;text-align:center;margin-bottom:8px}
-body.clean>:not(#dial):not(#bg){display:none}body.clean #dial{width:min(96vw,94vh)}body.clean #time{font-size:min(15vw,13vh)}
-
-:root:root{--bg:#100f0f;--fg:#f6e7d0;--mute:#c4ac8c;--track:#4a382a;--acc:#ff9d45;color-scheme:dark}
-body.brk{--acc:#9fc16a}
-body>:not(#bg){position:relative;z-index:1}
-button,input,summary{background:rgba(32,24,19,.72)}summary{border-radius:99px;padding:4px 14px}
-#dial{background:radial-gradient(circle,rgba(70,42,22,.55),rgba(16,15,15,.85) 70%);box-shadow:0 0 60px rgba(255,140,50,.18);transition:box-shadow .6s}
-#go{background:var(--acc);box-shadow:0 0 24px rgba(255,140,50,.35)}
-#leaves{fill:#7fa650}
-#bg{position:fixed;z-index:0;object-fit:cover;object-position:center 70%;pointer-events:none}
-@media(min-aspect-ratio:1/1){
-body{padding:12px 50vw 12px 0;gap:2vh;background:radial-gradient(ellipse at 74% 62%,#3d2415,var(--bg) 65%) fixed}
-#bg{right:3vw;top:50%;transform:translateY(-50%);width:min(45vw,80vh);aspect-ratio:576/634;border-radius:28px;border:1px solid var(--track);box-shadow:0 20px 80px rgba(255,130,40,.22)}
-#dial{width:min(40vw,48vh)}body.clean #dial{width:min(44vw,82vh)}}
-@media(max-aspect-ratio:1/1){body{padding-bottom:34vh;gap:12px}#bg{left:0;bottom:0;width:100%;height:44vh;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}#dial{width:min(70vw,34vh)}body.clean #dial{width:min(88vw,48vh)}}
+#dial{width:min(52vw,25vh);aspect-ratio:1;border:0;padding:0;background:rgba(20,16,40,.3);border-radius:50%}
+#dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+circle{fill:none;stroke-width:3;stroke:var(--track)}#arc{stroke:var(--acc);stroke-linecap:round}
+#time{position:absolute;inset:0;display:grid;place-content:center;font-weight:300;font-size:min(13vw,6.4vh);font-variant-numeric:tabular-nums}
+#controls{margin-top:auto}#go{background:var(--acc);border-color:var(--acc);color:#241427;min-width:130px}
+#code{width:150px}input{width:64px;text-align:center;padding:5px}
+label,summary,#status{font-size:.88rem}summary{text-align:center}#status{text-align:center;padding:0 16px;text-shadow:0 1px 4px #000}
+details[open]>.row{margin-top:8px}
+body.idle>:not(#forest):not(#dial){opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
-<video id="bg" src="fondo.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
-<form class="row" id="pair"><input id="code" placeholder="Código" maxlength="30" autocomplete="off" aria-label="Código"><button>Conectar</button></form>
+<canvas id="forest" aria-hidden="true"></canvas>
 <nav>
 <button data-m="work">Enfoque</button><button data-m="short">Descanso corto</button><button data-m="long">Descanso largo</button>
 </nav>
-<button id="dial" aria-label="Mostrar solo el reloj">
+<button id="dial" aria-label="Tiempo restante">
 <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle id="arc" cx="50" cy="50" r="47" pathLength="1" stroke-dasharray="1"/></svg>
-<canvas id="forest" aria-hidden="true"></canvas>
 <span id="time">25:00</span>
 </button>
-<div class="row"><button id="go">Iniciar</button><button id="reset">Reiniciar</button></div>
+<div class="row" id="controls"><button id="go">Iniciar</button><button id="reset">Reiniciar</button></div>
 <details><summary>Ajustar minutos</summary><div class="row">
 <label>Enfoque <input type="number" min="1" max="180" data-d="work"></label>
 <label>Corto <input type="number" min="1" max="60" data-d="short"></label>
 <label>Largo <input type="number" min="1" max="90" data-d="long"></label>
 </div></details>
+<form class="row" id="pair"><input id="code" placeholder="Código" maxlength="30" autocomplete="off" aria-label="Código"><button>Conectar</button></form>
 <div id="status">Poné el mismo código en los dos dispositivos.</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -93,7 +76,7 @@ function mesh(geo,color,parent,x=0,y=0,z=0){
 try{
   const gl=new R.WebGLRenderer({canvas:$("#forest"),alpha:true,antialias:true});
   const scene=new R.Scene(),cam=new R.PerspectiveCamera(40,1,.1,50);
-  cam.position.set(0,3.4,7.8);cam.lookAt(0,-.15,0);
+  
   scene.add(new R.HemisphereLight(0xfff1d6,0x33422a,.85));
   const sun=new R.DirectionalLight(0xffc98a,.9);sun.position.set(3,5,4);scene.add(sun);
   mesh(new R.CylinderGeometry(2.35,2.15,.28,14),0x5f9a3c,scene,0,-.14);
@@ -111,12 +94,46 @@ try{
       .map(([a,b,c,r],i)=>mesh(new R.IcosahedronGeometry(r,1),greens[i%4],g,a,b,c));
     return {g,seed,wood,leaves,p:0,goal:0,on:false};
   });
+  const fires=[-1.35,1.35].map(x=>{
+    const g=new R.Group();g.position.set(x,0,1.2);scene.add(g);
+    for(let i=0;i<8;i++){const a=i*.785;mesh(new R.DodecahedronGeometry(.1),0x8d8a94,g,Math.cos(a)*.3,.05,Math.sin(a)*.3)}
+    [.7,-.7].forEach(r=>{const l=mesh(new R.CylinderGeometry(.05,.05,.45,6),0x6b4329,g,0,.08);l.rotation.set(0,r,Math.PI/2)});
+    const fl=[[0xff5a1f,.17,.55],[0xff9a2e,.12,.42],[0xffe27a,.07,.28]].map(([c,r,y],i)=>{
+      const m=new R.Mesh(new R.ConeGeometry(r,y,7),new R.MeshBasicMaterial({color:c,transparent:true,opacity:.6+i*.2,depthWrite:false}));
+      m.position.set(0,.1+y/2,i*.04);g.add(m);return m});
+    const light=new R.PointLight(0xff8a30,1,3.5);light.position.set(0,.6,.1);g.add(light);
+    return {fl,light};
+  });
+  function dots(n,color,size,box){
+    const a=[];for(let i=0;i<n;i++)a.push((Math.random()-.5)*box[0],box[3]+Math.random()*box[1],(Math.random()-.5)*box[2]);
+    const geo=new R.BufferGeometry();geo.setAttribute("position",new R.Float32BufferAttribute(a,3));
+    const p=new R.Points(geo,new R.PointsMaterial({color,size,transparent:true}));scene.add(p);return p;
+  }
+  const stars=dots(220,0xffffff,.07,[34,13,3,1]);stars.position.z=-9;
+  const flies=dots(40,0xfff08a,.08,[6,2.6,4,.2]);
+  const clouds=[[-5,4,-6],[4.5,3,-7],[1,5.2,-8]].map(([x,y,z])=>{
+    const g=new R.Group();g.position.set(x,y,z);scene.add(g);
+    [[0,0,.6],[.6,-.1,.45],[-.6,-.1,.4]].forEach(([a,b,r])=>mesh(new R.IcosahedronGeometry(r,1),0xf3c3b8,g,a,b));
+    return g;
+  });
   const clamp=v=>Math.min(1,Math.max(0,v));
-  let w=0;
+  let w=0,ht=0;
   (function frame(t){
     requestAnimationFrame(frame);
-    const s=$("#forest").clientWidth;
-    if(s&&s!==w){w=s;gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.setSize(s,s,false)}
+    const cv=$("#forest"),cw=cv.clientWidth,ch=cv.clientHeight;
+    if(cw&&(cw!==w||ch!==ht)){
+      w=cw;ht=ch;gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.setSize(cw,ch,false);
+      cam.aspect=cw/ch;const d=Math.max(9.5,2.7/(.364*cam.aspect));
+      cam.position.set(0,1.1+d*.34,d*.94);cam.lookAt(0,1.1,0);cam.updateProjectionMatrix();
+    }
+    const night=S.mode!=="work";
+    stars.material.opacity=night?.9:.25;flies.material.opacity=.55+.45*Math.sin(t/500);
+    flies.position.set(Math.sin(t/2300)*.3,Math.sin(t/1700)*.15,Math.cos(t/2900)*.3);
+    clouds.forEach((c,i)=>{c.visible=!night;c.position.x=((t/(5000+i*900)+i*5)%18)-9});
+    fires.forEach((f,i)=>{
+      f.fl.forEach((m,j)=>m.scale.set(1+Math.sin(t/90+j+i)*.08,1+Math.sin(t/130+j*2+i*3)*.18,1));
+      f.light.intensity=(night?1.6:.9)+Math.sin(t/110+i*2)*.2;
+    });
     trees.forEach((T,i)=>{
       T.g.visible=T.on;T.p+=(T.goal-T.p)*.06;
       const p=T.p,k=clamp((p-.06)/.6);
@@ -164,7 +181,7 @@ function wake(){
   audio&&audio.resume();
   if(navigator.wakeLock&&(!lock||lock.released))navigator.wakeLock.request("screen").then(x=>lock=x).catch(()=>{});
 }
-document.addEventListener("click",()=>{wake();$("#bg").play().catch(()=>{})});
+document.addEventListener("click",()=>{wake()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(lock)wake();tick()}});
 function act(m){
   if(!host){const c=conns[0];if(c&&c.open)c.send(m);else status("Reconectando, probá de nuevo en unos segundos.");return}
@@ -176,7 +193,12 @@ $("#go").onclick=()=>act({t:"go"});
 $("#reset").onclick=()=>act({t:"mode",v:S.mode});
 all("nav button").forEach(b=>b.onclick=()=>act({t:"mode",v:b.dataset.m}));
 all("input[data-d]").forEach(i=>i.onchange=()=>act({t:"min",k:i.dataset.d,v:i.value}));
-$("#dial").onclick=()=>document.body.classList.toggle("clean");
+let hide;
+function show(){
+  document.body.classList.remove("idle");clearTimeout(hide);
+  hide=setTimeout(()=>{if(S.running&&!(document.activeElement&&document.activeElement.tagName==="INPUT"))document.body.classList.add("idle");else show()},4000);
+}
+["pointermove","pointerdown","keydown"].forEach(e=>document.addEventListener(e,show));show();
 function retry(){clearTimeout(timer);status("Reconectando…");timer=setTimeout(connect,2000+Math.random()*2000)}
 function connect(){
   clearTimeout(timer);if(peer)peer.destroy();conns=[];
@@ -200,7 +222,7 @@ function join(id){
   p.on("open",()=>{
     const c=p.connect(id,{reliable:true});conns=[c];
     timer=setTimeout(connect,10000);
-    c.on("open",()=>{clearTimeout(timer);status("Conectado. Tocá el círculo para ver solo el reloj.")});
+    c.on("open",()=>{clearTimeout(timer);status("Conectado. ")});
     c.on("data",apply);
     c.on("close",()=>{if(p===peer)retry()});
   });
