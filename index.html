@@ -46,6 +46,22 @@ body>#full[hidden]{display:none}
 body>#hello{position:fixed;width:min(90vw,320px);border:1px solid var(--track);border-radius:22px;background:#1c1836;color:var(--fg);padding:18px;text-align:center}
 #hello::backdrop{background:rgba(8,6,20,.55)}
 body>dialog:not(#forest){opacity:1!important;pointer-events:auto!important}
+body>#zen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#3b3228;background:linear-gradient(#cfe3df,#f3e6cf);overflow:hidden}
+#zen[open]{display:flex;flex-direction:column}
+#garden{flex:1;width:100%;min-height:0}
+#zinfo{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));text-align:center;max-height:45%;overflow:auto}
+#zinfo button{background:#3b3228;color:#fff4e2}
+#ztotal{margin:8px 0}
+#ztypes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:.82rem}
+#ztypes span{padding:6px 12px;border-radius:14px;background:#fff8;border:2px solid var(--c)}
+#ztypes .locked{opacity:.5;border-style:dashed}
+body>#openzen{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:104px;width:38px;height:38px;padding:0;font-size:1rem;opacity:.75}
+#player{display:flex;align-items:center;gap:4px;max-width:min(94vw,340px);padding:4px;border-radius:99px;background:rgba(20,16,40,.45);border:1px solid var(--track)}
+#player button{width:34px;height:34px;padding:0;flex:none;border:0;background:none}
+#player [hidden]{display:none}
+#song{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:150px;font-size:.82rem}
+body.idle>#player:not(#forest):not(#dial){opacity:.6;pointer-events:auto}
+@media(min-aspect-ratio:1/1){body>#player:not(#forest){position:fixed;left:12px;bottom:12px;max-width:300px}#song{max-width:130px}}
 </style>
 </head>
 <body>
@@ -63,8 +79,19 @@ body>dialog:not(#forest){opacity:1!important;pointer-events:auto!important}
 <label>Corto <input type="number" min="1" max="60" data-d="short"></label>
 <label>Largo <input type="number" min="1" max="90" data-d="long"></label>
 </div></details>
+<button id="openzen" aria-label="Jardín Zen" title="Jardín Zen">🌿</button>
 <button id="full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
 <button id="more" aria-label="Registro">⋮</button>
+<dialog id="zen">
+<canvas id="garden"></canvas>
+<div id="zinfo"><button id="zclose" autofocus>Volver</button><div id="ztotal"></div><div id="ztypes"></div></div>
+</dialog>
+<div id="player">
+<button id="pick" aria-label="Elegir música" title="Elegir música">♫</button>
+<span id="song" hidden></span>
+<button id="mprev" aria-label="Anterior" hidden>⏮&#xFE0E;</button><button id="mplay" aria-label="Reproducir o pausar" hidden></button><button id="mnext" aria-label="Siguiente" hidden>⏭&#xFE0E;</button>
+<input type="file" id="songs" accept="audio/*" multiple hidden>
+</div>
 <dialog id="hello">
 <p>¿Activamos las campanadas y las notificaciones?</p>
 <div class="row"><button id="yes">Permitir</button><button id="no">Sin sonido</button></div>
@@ -319,6 +346,42 @@ function wake(){
 }
 document.addEventListener("click",()=>{wake()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(lock)wake();tick()}});
+const track=new Audio();
+let list=[],pos=0,now={t:"now",title:"",playing:false};
+const links=()=>conns.filter(c=>c.open);
+function drawPlayer(){
+  const has=!!now.title;
+  ["#song","#mprev","#mplay","#mnext"].forEach(s=>$(s).hidden=!has);
+  $("#song").textContent=now.title;$("#mplay").textContent=now.playing?"⏸\uFE0E":"▶\uFE0E";
+}
+function announce(){
+  if(!list.length)return;
+  now={t:"now",title:list[pos].name.replace(/\.[^.]+$/,""),playing:!track.paused};
+  drawPlayer();links().forEach(c=>c.send(now));
+}
+function playAt(i){
+  pos=(i+list.length)%list.length;
+  if(track.src)URL.revokeObjectURL(track.src);
+  track.src=URL.createObjectURL(list[pos]);
+  track.play().catch(()=>status("Tocá ▶ en la compu para empezar la música."));announce();
+}
+function music(cmd,from){
+  if(!list.length){links().forEach(c=>{if(c!==from)c.send({t:"music",cmd})});return}
+  if(cmd==="play"){if(track.paused)track.play().catch(()=>{});else track.pause()}
+  else playAt(pos+(cmd==="next"?1:-1));
+}
+function hear(m,from){
+  if(m.t==="music"){music(m.cmd,from);return true}
+  if(m.t==="now"){
+    if(!list.length){now={t:"now",title:String(m.title).slice(0,120),playing:!!m.playing};drawPlayer();links().forEach(c=>{if(c!==from)c.send(now)})}
+    return true;
+  }
+  return false;
+}
+track.onplay=track.onpause=announce;track.onended=()=>playAt(pos+1);
+$("#pick").onclick=()=>$("#songs").click();
+$("#songs").onchange=e=>{const f=[...e.target.files];if(f.length){list=f;playAt(0)}};
+$("#mprev").onclick=()=>music("prev");$("#mplay").onclick=()=>music("play");$("#mnext").onclick=()=>music("next");
 function act(m){
   if(!host){const c=conns[0];if(c&&c.open)c.send(m);else status("Reconectando, probá de nuevo en unos segundos.");return}
   if(m.t==="log"){S.log=merge(S.log,m.log);save()}
@@ -367,6 +430,68 @@ $("#notif").onclick=askNotify;
 $("#yes").onclick=()=>{snd.on=true;wake();askNotify();drawSound();chime("work");$("#hello").close()};
 $("#no").onclick=()=>{snd.on=false;drawSound();$("#hello").close()};
 const showHello=snd.on;drawSound();if(showHello)$("#hello").showModal();
+const TYPES=[
+  {name:"Roble",at:1,c:"#4f9d4a",shape:"round"},{name:"Pino",at:4,c:"#2f7358",shape:"pine"},
+  {name:"Cerezo",at:10,c:"#f2a7bd",shape:"round"},{name:"Sauce",at:20,c:"#9cbf5a",shape:"willow"},
+  {name:"Arce rojo",at:35,c:"#cf4f36",shape:"round"},{name:"Bonsái",at:50,c:"#3d8a4f",shape:"bonsai"},
+  {name:"Árbol dorado",at:100,c:"#e8b73a",shape:"round"}];
+let zgl,zscene,zcam,zland,zraf;
+function zenTree(type,parent){
+  const g=new R.Group();parent.add(g);const c=type.c;
+  const ball=(x,y,z,r)=>mesh(new R.IcosahedronGeometry(r,1),c,g,x,y,z);
+  if(type.shape==="pine"){
+    mesh(new R.CylinderGeometry(.06,.09,.3,6),"#8a5a36",g,0,.15);
+    [[.42,.5,.5],[.32,.45,.8],[.22,.4,1.08]].forEach(([r,a,y])=>mesh(new R.ConeGeometry(r,a,7),c,g,0,y));
+  }else if(type.shape==="bonsai"){
+    mesh(new R.CylinderGeometry(.3,.22,.2,8),"#8d4f3a",g,0,.1);
+    mesh(new R.CylinderGeometry(.05,.09,.5,6),"#6b4329",g,.06,.42).rotation.z=-.35;
+    ball(.2,.72,0,.26);ball(-.18,.55,.05,.18);
+  }else{
+    mesh(new R.CylinderGeometry(.06,.11,.7,6),"#8a5a36",g,0,.35);
+    ball(0,.95,0,.42);ball(-.24,.75,.1,.25);ball(.25,.8,-.08,.26);
+    if(type.shape==="willow")for(let i=0;i<7;i++){const a=i*.9;mesh(new R.ConeGeometry(.08,.55,5),c,g,Math.cos(a)*.4,.6,Math.sin(a)*.4).rotation.x=Math.PI}
+  }
+  return g;
+}
+function buildGarden(total){
+  zscene=new R.Scene();zcam=new R.PerspectiveCamera(40,1,.1,60);
+  zscene.add(new R.HemisphereLight(0xffffff,0x9a8a70,.9));
+  const sun=new R.DirectionalLight(0xfff0d0,.7);sun.position.set(3,6,4);zscene.add(sun);
+  zland=new R.Group();zscene.add(zland);
+  mesh(new R.CylinderGeometry(4.3,4.1,.35,32),"#e6d5ac",zland,0,-.18);
+  [1.2,2.1,3,3.9].forEach(r=>mesh(new R.TorusGeometry(r,.025,4,72),"#cbb785",zland).rotation.x=Math.PI/2);
+  [[-3.2,1.4,.34],[-2.8,1.8,.2],[3.1,-1.7,.4],[.4,3.4,.22]].forEach(([x,z,r])=>mesh(new R.DodecahedronGeometry(r),"#8f8b85",zland,x,r*.6,z));
+  const first=Math.max(0,total-40);
+  for(let i=first;i<total;i++){
+    const unlocked=TYPES.filter(t=>t.at<=i+1),type=TYPES.find(t=>t.at===i+1)||unlocked[i%unlocked.length];
+    const n=i-first,r=.55*Math.sqrt(n+.5),a=n*2.39996;
+    const g=zenTree(type,zland);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.scale.setScalar(.75);
+  }
+}
+let zw=0,zh=0;
+function zframe(t){
+  zraf=requestAnimationFrame(zframe);
+  const c=$("#garden"),w=c.clientWidth,hh=c.clientHeight;
+  if(w&&hh&&(w!==zw||hh!==zh)){
+    zw=w;zh=hh;zgl.setPixelRatio(Math.min(2,devicePixelRatio));zgl.setSize(w,hh,false);
+    zcam.aspect=w/hh;const d=Math.max(10,4.6/(.364*zcam.aspect));
+    zcam.position.set(0,d*.62,d*.8);zcam.lookAt(0,0,0);zcam.updateProjectionMatrix();
+  }
+  zland.rotation.y=t/14000;
+  zgl.render(zscene,zcam);
+}
+$("#openzen").onclick=()=>{
+  const total=Object.values(S.log||{}).reduce((a,x)=>a+x.p,0),next=TYPES.find(t=>t.at>total);
+  $("#ztotal").textContent=total+" árboles plantados"+(next?" · faltan "+(next.at-total)+" para "+next.name:" · colección completa");
+  $("#ztypes").innerHTML=TYPES.map(t=>`<span style="--c:${t.c}" class="${t.at>total?"locked":""}">${t.name}${t.at>total?" · "+t.at:""}</span>`).join("");
+  $("#stats").close();$("#zen").showModal();
+  try{
+    zgl=zgl||new R.WebGLRenderer({canvas:$("#garden"),alpha:true,antialias:true});
+    buildGarden(total);zw=0;zraf=requestAnimationFrame(zframe);
+  }catch(e){$("#ztotal").textContent+=" · No se pudo dibujar el jardín en este navegador."}
+};
+$("#zclose").onclick=()=>$("#zen").close();
+$("#zen").onclose=()=>cancelAnimationFrame(zraf);
 $("#go").onclick=()=>act({t:"go"});
 $("#reset").onclick=()=>act({t:"mode",v:S.mode});
 all("nav button").forEach(b=>b.onclick=()=>act({t:"mode",v:b.dataset.m}));
@@ -385,8 +510,8 @@ function connect(){
   status("Conectando…");
   p.on("open",()=>status("Listo. Poné el mismo código en el otro dispositivo."));
   p.on("connection",c=>{
-    c.on("open",()=>{conns.push(c);c.send(packet());status("Dispositivo conectado.")});
-    c.on("data",m=>act(m));
+    c.on("open",()=>{conns.push(c);c.send(packet());if(list.length)announce();else if(now.title)c.send(now);status("Dispositivo conectado.")});
+    c.on("data",m=>{if(!hear(m,c))act(m)});
     c.on("close",()=>{conns=conns.filter(x=>x!==c);status("El otro dispositivo se desconectó.")});
   });
   p.on("disconnected",()=>{if(p===peer&&!p.destroyed)p.reconnect()});
@@ -400,8 +525,8 @@ function join(id){
   p.on("open",()=>{
     const c=p.connect(id,{reliable:true});conns=[c];
     timer=setTimeout(connect,10000);
-    c.on("open",()=>{clearTimeout(timer);c.send({t:"log",log:S.log||{}});status("Conectado. ")});
-    c.on("data",apply);
+    c.on("open",()=>{clearTimeout(timer);c.send({t:"log",log:S.log||{}});announce();status("Conectado. ")});
+    c.on("data",m=>{if(!hear(m,c))apply(m)});
     c.on("close",()=>{if(p===peer)retry()});
   });
   p.on("error",()=>{if(p===peer)retry()});
