@@ -26,6 +26,12 @@ circle{fill:none;stroke-width:3;stroke:var(--track)}#arc{stroke:var(--acc);strok
 label,summary,#status{font-size:.88rem}summary{text-align:center}#status{text-align:center;padding:0 16px;text-shadow:0 1px 4px #000}
 details[open]>.row{margin-top:8px}
 body.idle>:not(#forest):not(#dial){opacity:0;pointer-events:none}
+@media(min-aspect-ratio:1/1){
+body{padding-right:62vw;justify-content:center;gap:2vh}
+#dial{width:min(29vw,46vh)}#time{font-size:min(7.2vw,11.5vh)}#controls{margin-top:0}
+nav,.row{padding:0 8px}nav button{padding:7px 12px;font-size:.92rem}
+}
+@media(max-aspect-ratio:1/1){#dial{width:min(64vw,28vh)}#time{font-size:min(15.5vw,7vh)}}
 </style>
 </head>
 <body>
@@ -116,6 +122,9 @@ try{
     [[0,0,.6],[.6,-.1,.45],[-.6,-.1,.4]].forEach(([a,b,r])=>mesh(new R.IcosahedronGeometry(r,1),0xf3c3b8,g,a,b));
     return g;
   });
+  const land=new R.Group();
+  [...scene.children].forEach(o=>{if((o.isMesh||o.isGroup)&&!clouds.includes(o))land.add(o)});
+  land.add(flies);scene.add(land);
   const clamp=v=>Math.min(1,Math.max(0,v));
   let w=0,ht=0;
   (function frame(t){
@@ -123,10 +132,22 @@ try{
     const cv=$("#forest"),cw=cv.clientWidth,ch=cv.clientHeight;
     if(cw&&(cw!==w||ch!==ht)){
       w=cw;ht=ch;gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.setSize(cw,ch,false);
-      cam.aspect=cw/ch;const d=Math.max(9.5,2.7/(.364*cam.aspect));
+      cam.aspect=cw/ch;const d=10;
       cam.position.set(0,1.1+d*.34,d*.94);cam.lookAt(0,1.1,0);cam.updateProjectionMatrix();
     }
     const night=S.mode!=="work";
+    if(cw&&ch){
+      const wide=cw>=ch,idle=document.body.classList.contains("idle"),dial=$("#dial").getBoundingClientRect();
+      const x0=wide?cw*.38:0,y0=wide?12:dial.bottom+8;
+      const y1=wide||idle?ch-14:Math.max(y0+150,$("#controls").getBoundingClientRect().top-8);
+      const ppu=ch/2/(.364*10),px=Math.min((cw-x0)*.96/5.1,(y1-y0)/3.8);
+      const k=px/ppu,sx=(x0+cw)/2,sy=(y0+y1)/2+.55*px;
+      const tx=(sx-cw/2)/ppu,ty=1.1-(sy-ch/2)/(.94*ppu),e=land.userData.ready?.08:1;
+      land.userData.ready=true;
+      land.scale.setScalar(land.scale.x+(k-land.scale.x)*e);
+      land.position.x+=(tx-land.position.x)*e;land.position.y+=(ty-land.position.y)*e;
+      fires.forEach(f=>f.light.distance=3.5*land.scale.x);
+    }
     stars.material.opacity=night?.9:.25;flies.material.opacity=.55+.45*Math.sin(t/500);
     flies.position.set(Math.sin(t/2300)*.3,Math.sin(t/1700)*.15,Math.cos(t/2900)*.3);
     clouds.forEach((c,i)=>{c.visible=!night;c.position.x=((t/(5000+i*900)+i*5)%18)-9});
