@@ -31,7 +31,17 @@ body{padding-right:62vw;justify-content:center;gap:2vh}
 #dial{width:min(29vw,46vh)}#time{font-size:min(7.2vw,11.5vh)}#controls{margin-top:0}
 nav,.row{padding:0 8px}nav button{padding:7px 12px;font-size:.92rem}
 }
-@media(max-aspect-ratio:1/1){#dial{width:min(64vw,28vh)}#time{font-size:min(15.5vw,7vh)}}
+@media(max-aspect-ratio:1/1){body{padding-top:60px}#dial{width:min(64vw,28vh)}#time{font-size:min(15.5vw,7vh)}}
+body>#more{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:38px;height:38px;padding:0;font-size:1.3rem;opacity:.75}
+body.idle>#more{opacity:0}
+body>#stats{position:fixed;opacity:1;pointer-events:auto;width:min(92vw,360px);max-height:88vh;overflow:auto;border:1px solid var(--track);border-radius:22px;background:#1c1836;color:var(--fg);padding:18px;text-align:center}
+#stats::backdrop{background:rgba(8,6,20,.55)}
+#stats h2{font-size:.95rem;font-weight:500;margin:16px 0 8px}
+#week,#month{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:.75rem}
+#week{height:96px;align-items:end}#week i{display:block;background:var(--acc);border-radius:5px;margin:2px 3px}
+#month span{padding:6px 0;border-radius:8px}
+body>#full{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:58px;width:38px;height:38px;padding:0;font-size:1.2rem;opacity:.75}
+body>#full[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -49,8 +59,20 @@ nav,.row{padding:0 8px}nav button{padding:7px 12px;font-size:.92rem}
 <label>Corto <input type="number" min="1" max="60" data-d="short"></label>
 <label>Largo <input type="number" min="1" max="90" data-d="long"></label>
 </div></details>
+<button id="full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+<button id="more" aria-label="Registro">⋮</button>
+<dialog id="stats">
+<div id="today"></div>
+<h2 id="wt"></h2><div id="week"></div>
+<h2 id="mt"></h2><div id="month"></div>
+<h2>Conectar dispositivos</h2>
 <form class="row" id="pair"><input id="code" placeholder="Código" maxlength="30" autocomplete="off" aria-label="Código"><button>Conectar</button></form>
 <div id="status">Poné el mismo código en los dos dispositivos.</div>
+<h2>Registro</h2>
+<div class="row" style="margin-top:16px"><button id="down">Descargar JSON</button><button id="up">Cargar JSON</button><button id="close" autofocus>Cerrar</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p id="msg" role="status"></p>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -60,8 +82,33 @@ let ready=true,audio,lock,peer,host=true,conns=[],code="",timer;
 const full=()=>S.d[S.mode]*60;
 const left=()=>S.running?Math.max(0,Math.ceil((S.end-Date.now())/1000)):S.left;
 const status=t=>$("#status").textContent=t;
+const day=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function merge(a,b){
+  const out={...a};
+  for(const [k,v] of Object.entries(b||{})){
+    if(!/^\d{4}-\d\d-\d\d$/.test(k)||!v)continue;
+    const o=out[k]||{p:0,m:0};
+    out[k]={p:Math.max(o.p,Math.round(+v.p)||0),m:Math.max(o.m,Math.round(+v.m)||0)};
+  }
+  return out;
+}
+function addLog(){
+  const k=day(S.end),o=(S.log||{})[k]||{p:0,m:0};
+  S.log={...S.log,[k]:{p:o.p+1,m:o.m+S.d.work}};
+}
+function drawStats(){
+  const log=S.log||{},get=d=>log[day(d)]||{p:0,m:0},now=new Date(),y=now.getFullYear(),mo=now.getMonth();
+  const t=get(now);$("#today").textContent="Hoy: "+t.p+" pomodoros · "+t.m+" min";
+  const week=[...Array(7)].map((_,i)=>get(new Date(y,mo,now.getDate()-(now.getDay()+6)%7+i)));
+  const max=Math.max(1,...week.map(x=>x.p));
+  $("#wt").textContent="Esta semana: "+week.reduce((a,x)=>a+x.p,0);
+  $("#week").innerHTML=week.map((x,i)=>`<div>${x.p}<i style="height:${x.p/max*55}px"></i>${"LMMJVSD"[i]}</div>`).join("");
+  const days=[...Array(new Date(y,mo+1,0).getDate())].map((_,i)=>get(new Date(y,mo,i+1)).p);
+  $("#mt").textContent=now.toLocaleDateString("es",{month:"long"})+": "+days.reduce((a,b)=>a+b,0);
+  $("#month").innerHTML="<span></span>".repeat((new Date(y,mo,1).getDay()+6)%7)+days.map((p,i)=>`<span title="${p} pomodoros" style="background:rgba(116,204,98,${p?Math.min(.9,.25+p*.1):.08})">${i+1}</span>`).join("");
+}
 const packet=()=>({...S,left:left()});
-function apply(x){S={...x,d:{...x.d},end:Date.now()+x.left*1000};store();render()}
+function apply(x){S={...x,d:{...x.d},log:merge(S.log,x.log),end:Date.now()+x.left*1000};store();render()}
 function store(){try{localStorage.setItem("pomo",JSON.stringify(S))}catch(e){}}
 function save(){
   render();store();
@@ -142,8 +189,10 @@ try{
       const y1=wide||idle?ch-14:Math.max(y0+150,$("#controls").getBoundingClientRect().top-8);
       const ppu=ch/2/(.364*10),px=Math.min((cw-x0)*.96/5.1,(y1-y0)/3.8);
       const k=px/ppu,sx=(x0+cw)/2,sy=(y0+y1)/2+.55*px;
-      const tx=(sx-cw/2)/ppu,ty=1.1-(sy-ch/2)/(.94*ppu),e=land.userData.ready?.08:1;
+      const tx=0,ty=1.1-(sy-ch/2)/(.94*ppu),e=land.userData.ready?.08:1;
       land.userData.ready=true;
+      const ox=land.userData.ox||0;land.userData.ox=ox+(cw/2-sx-ox)*e;
+      cam.setViewOffset(cw,ch,land.userData.ox,0,cw,ch);
       land.scale.setScalar(land.scale.x+(k-land.scale.x)*e);
       land.position.x+=(tx-land.position.x)*e;land.position.y+=(ty-land.position.y)*e;
       fires.forEach(f=>f.light.distance=3.5*land.scale.x);
@@ -193,7 +242,7 @@ function render(){
 }
 function tick(){
   if(host&&S.running&&left()===0){
-    if(S.mode==="work")S.n++;
+    if(S.mode==="work"){S.n++;addLog()}
     S.auto=true;S.mode=S.mode!=="work"?"work":S.n%4?"short":"long";S.running=false;S.left=S.d[S.mode]*60;save();S.auto=false;
   }else render();
 }
@@ -206,10 +255,36 @@ document.addEventListener("click",()=>{wake()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(lock)wake();tick()}});
 function act(m){
   if(!host){const c=conns[0];if(c&&c.open)c.send(m);else status("Reconectando, probá de nuevo en unos segundos.");return}
-  if(m.t==="go"){const l=left();S.running=!S.running;if(S.running)S.end=Date.now()+l*1000;else S.left=l;save()}
+  if(m.t==="log"){S.log=merge(S.log,m.log);save()}
+  else if(m.t==="go"){const l=left();S.running=!S.running;if(S.running)S.end=Date.now()+l*1000;else S.left=l;save()}
   else if(m.t==="mode"&&m.v in S.d)setMode(m.v);
   else if(m.t==="min"&&m.k in S.d){S.d[m.k]=Math.min(180,Math.max(1,Math.round(+m.v)||1));if(m.k===S.mode)setMode(m.k);else save()}
 }
+const root=document.documentElement,enter=root.requestFullscreen||root.webkitRequestFullscreen;
+if(!enter)$("#full").hidden=true;
+$("#full").onclick=()=>{
+  const on=document.fullscreenElement||document.webkitFullscreenElement;
+  const r=on?(document.exitFullscreen||document.webkitExitFullscreen).call(document):enter.call(root);
+  if(r)r.catch(()=>status("El navegador no permitió la pantalla completa."));
+};
+$("#more").onclick=()=>{drawStats();$("#msg").textContent="";$("#stats").showModal()};
+$("#close").onclick=()=>$("#stats").close();
+$("#down").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"pomodoro",log:S.log||{}},null,2)],{type:"application/json"}));
+  a.download="pomodoro-"+day(Date.now())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$("#up").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const x=JSON.parse(await f.text());
+    if(x.app!=="pomodoro"||!x.log)throw 0;
+    S.log=merge(S.log,x.log);
+    if(host)save();else{store();act({t:"log",log:S.log})}
+    drawStats();$("#msg").textContent="Registro cargado.";
+  }catch(err){$("#msg").textContent="Ese archivo no es un registro de este Pomodoro."}
+};
 $("#go").onclick=()=>act({t:"go"});
 $("#reset").onclick=()=>act({t:"mode",v:S.mode});
 all("nav button").forEach(b=>b.onclick=()=>act({t:"mode",v:b.dataset.m}));
@@ -243,7 +318,7 @@ function join(id){
   p.on("open",()=>{
     const c=p.connect(id,{reliable:true});conns=[c];
     timer=setTimeout(connect,10000);
-    c.on("open",()=>{clearTimeout(timer);status("Conectado. ")});
+    c.on("open",()=>{clearTimeout(timer);c.send({t:"log",log:S.log||{}});status("Conectado. ")});
     c.on("data",apply);
     c.on("close",()=>{if(p===peer)retry()});
   });
