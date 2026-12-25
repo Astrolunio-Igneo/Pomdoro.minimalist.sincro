@@ -104,6 +104,7 @@ body.t-foco #time{text-shadow:0 0 12px #000}
 #stats .sec{border:1px solid var(--track);border-radius:14px;margin-bottom:8px;padding:0 12px}
 #stats .sec summary{cursor:pointer;padding:12px 0;font-weight:500;text-align:left}
 #stats .sec[open]{padding-bottom:12px}
+body>#mini{position:fixed;top:calc(3px + env(safe-area-inset-top,0px));left:8px;z-index:3;font-size:.7rem;font-variant-numeric:tabular-nums;color:#fff;opacity:.6!important;text-shadow:0 1px 3px #000;pointer-events:none}
 </style>
 </head>
 <body>
@@ -127,6 +128,7 @@ body.t-foco #time{text-shadow:0 0 12px #000}
 <button id="openzen" aria-label="Jardín Zen" title="Jardín Zen">🌿</button>
 <button id="full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
 <button id="more" aria-label="Registro">⋮</button>
+<div id="mini" aria-label="Hora"></div>
 <dialog id="zen">
 <canvas id="garden"></canvas>
 <div id="zinfo"><button id="zclose" autofocus>Volver</button><div class="row" style="margin-top:8px"><button id="zsong"></button></div><div id="ztotal"></div><div id="ztypes"></div></div>
@@ -646,6 +648,7 @@ function music(cmd,from){
   else playAt(pos+(cmd==="next"?1:-1));
 }
 function hear(m,from){
+  if(m.t==="bg"){if(window.bgSync)window.bgSync(m,from);return true}
   if(m.t==="music"){music(m.cmd,from);return true}
   if(m.t==="now"){
     if(!list.length){now={t:"now",title:String(m.title).slice(0,120),playing:!!m.playing};drawPlayer();links().forEach(c=>{if(c!==from)c.send(now)})}
@@ -873,7 +876,7 @@ function connect(){
   status("Conectando…");
   p.on("open",()=>status("Listo. Poné el mismo código en el otro dispositivo."));
   p.on("connection",c=>{
-    c.on("open",()=>{conns.push(c);c.send(packet());if(list.length)announce();else if(now.title)c.send(now);status("Dispositivo conectado.")});
+    c.on("open",()=>{conns.push(c);c.send(packet());if(window.bgHello)window.bgHello(c);if(list.length)announce();else if(now.title)c.send(now);status("Dispositivo conectado.")});
     c.on("data",m=>{if(!hear(m,c))act(m)});
     c.on("close",()=>{conns=conns.filter(x=>x!==c);status("El otro dispositivo se desconectó.")});
   });
@@ -1175,7 +1178,16 @@ function build(){
     gl.render(scene,cam);
   };
 }
-btns.forEach(b=>b.onclick=()=>pick(b.dataset.bg));
+const current=()=>document.querySelector('#bgs [aria-pressed="true"]')?.dataset.bg||"lurxios";
+const isPc=()=>matchMedia("(pointer:fine)").matches;
+const shareBg=(name,skip)=>links().forEach(c=>{if(c!==skip)c.send({t:"bg",name})});
+window.bgHello=c=>c.send({t:"bg",name:current(),init:true,pc:isPc()});
+window.bgSync=(m,from)=>{
+  if(m.init&&isPc()&&!m.pc){from.send({t:"bg",name:current()});return}
+  const name=String(m.name);if(name===current())return;
+  pick(name);shareBg(name,from);
+};
+btns.forEach(b=>b.onclick=()=>{pick(b.dataset.bg);shareBg(b.dataset.bg)});
 let saved="lurxios";try{saved=localStorage.getItem("bg")||saved}catch(e){}
 pick(saved);
 })();
@@ -1200,6 +1212,9 @@ function sync(){
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
 sync();
 })();
+</script>
+<script>
+(()=>{const el=document.querySelector("#mini"),f=()=>el.textContent=new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});f();setInterval(f,1000)})();
 </script>
 </body>
 </html>
