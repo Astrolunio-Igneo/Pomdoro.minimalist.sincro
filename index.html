@@ -73,10 +73,21 @@ body>#dial{width:calc(min(52vw,25vh)*var(--k))}#dial #time{transition:font-size 
 @media(max-aspect-ratio:1/1){body>#dial{width:min(calc(min(64vw,28vh)*var(--k)),88vw)}#dial #time{font-size:calc(min(15.5vw,7vh)*var(--k))}}
 body>#zen{background:linear-gradient(#3b2f7a,#c2649b 38%,#ffb37a 62%,#ffe3b0)}
 #zinfo{background:rgba(255,246,232,.82);border-radius:20px 20px 0 0;max-height:34%}
+body>canvas#vector{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:1!important;display:none}
+body.vec>canvas#vector{display:block}body.vec>canvas#forest{display:none}
+body>canvas#lake{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:1!important;display:none}
+body.lago>canvas#lake{display:block}
+body.t-desierto{background:linear-gradient(#4a8fc4,#f2c48a 58%,#ffe2ae) fixed}
+body.t-mar{background:linear-gradient(#2f6fc0,#86c9ee 55%,#e4f7ff) fixed}
+body.t-cascadas{background:linear-gradient(#2e6e7e,#8fd0bd 55%,#e8f6d8) fixed}
+body.t-machu{background:linear-gradient(#4f7fb8,#a9cfe0 55%,#eaf2dc) fixed}
+#bgs button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 </style>
 </head>
 <body>
+<canvas id="lake" aria-hidden="true"></canvas>
 <canvas id="forest" aria-hidden="true"></canvas>
+<canvas id="vector" aria-hidden="true"></canvas>
 <nav>
 <button data-m="work">Enfoque</button><button data-m="short">Descanso corto</button><button data-m="long">Descanso largo</button>
 </nav>
@@ -112,6 +123,8 @@ body>#zen{background:linear-gradient(#3b2f7a,#c2649b 38%,#ffb37a 62%,#ffe3b0)}
 <div class="row" style="margin-top:10px"><button id="wipe">Reiniciar todos los datos</button></div>
 <h2 id="wt"></h2><div id="week"></div>
 <h2 id="mt"></h2><div id="month"></div>
+<h2>Fondo</h2>
+<div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button></div>
 <h2>Sonido y avisos</h2>
 <div class="row"><button id="sound"></button><button id="test">Probar</button><button id="notif">Activar notificaciones</button></div>
 <label>Volumen <input type="range" id="vol" min="0" max="100" style="width:180px;vertical-align:middle"></label>
@@ -280,6 +293,102 @@ try{
     sunOrb.visible=!night;moonOrb.visible=night;
   }
   const clamp=v=>Math.min(1,Math.max(0,v));
+  // paisajes en el estilo de Lurxios. fx,fy van de -1 a 1 sobre la pantalla
+  const scenery=()=>{const g=group(cam);g.position.z=-30;g.visible=false;return {g,items:[],moves:[]}};
+  const put=(L,fx,fy,k=1)=>{const o=group(L.g);L.items.push({o,fx,fy,k});return o};
+  const band=(L,fy,color,z,amp,freq)=>{
+    const sh=new R.Shape();sh.moveTo(-1.2,-1.2);
+    for(let i=0;i<=48;i++){const x=-1.2+i*.05;sh.lineTo(x,Math.sin(x*freq+z)*amp)}
+    sh.lineTo(1.2,-1.2);
+    const m=mesh(new R.ShapeGeometry(sh),color,L.g,0,0,z);L.items.push({o:m,fy,wide:true});return m;
+  };
+  const scapes={desierto:scenery(),mar:scenery(),cascadas:scenery(),machu:scenery()};
+  { const L=scapes.desierto;
+    [[-.42,0xd99a62,-3,.07,4],[-.6,0xe8b36c,-2,.08,5],[-.8,0xf2c67e,-1,.06,3.4]].forEach(a=>band(L,...a));
+    [[-.62,-.4,1],[-.38,-.43,.65],[.7,-.41,.85]].forEach(([x,y,k])=>{const o=put(L,x,y,k);mesh(new R.ConeGeometry(2.6,2.7,4),0xe0a35a,o,0,1.2,-2.5).rotation.y=.5});
+    [[-.82,-.68,1],[.8,-.62,1.2],[.45,-.82,.7]].forEach(([x,y,k])=>{
+      const o=put(L,x,y,k);
+      const limb=(a,b,h,r)=>{mesh(new R.CylinderGeometry(r,r,h,7),0x3f8f55,o,a,b+h/2);mesh(new R.IcosahedronGeometry(r,1),0x3f8f55,o,a,b+h)};
+      limb(0,0,2.4,.28);limb(-.75,1,.9,.18);limb(.75,.7,.8,.18);
+      mesh(new R.BoxGeometry(.7,.3,.3),0x3f8f55,o,-.4,1.1);mesh(new R.BoxGeometry(.7,.3,.3),0x3f8f55,o,.4,.8);
+    });
+  }
+  { const L=scapes.mar;
+    [[-.4,0x3d7fc0],[-.52,0x3592c4],[-.65,0x34a6c2],[-.8,0x4cbcc4]].forEach(([y,c],i)=>{
+      const m=band(L,y,c,i-4,.012+i*.006,22-i*3);
+      L.moves.push((t,H,a)=>{m.position.x=Math.sin(t/1800+i*1.9)*H*a*.07;m.position.y+=Math.sin(t/1100+i)*.08});
+    });
+    const boat=put(L,.55,-.46),hull=group(boat);
+    mesh(new R.CylinderGeometry(1,.55,.55,4),0x8a5a36,hull,0,.1,.5).scale.z=.5;
+    mesh(new R.CylinderGeometry(.06,.06,2.2,5),0x6b4329,hull,0,1.4,.5);
+    mesh(new R.ConeGeometry(.9,1.9,3),0xfff4e2,hull,.45,1.5,.5).scale.z=.15;
+    L.moves.push(t=>{hull.rotation.z=Math.sin(t/900)*.09;hull.position.x=Math.sin(t/6000)*1.5});
+    const tower=put(L,-.72,-.42);
+    mesh(new R.DodecahedronGeometry(1.2),0x9b96a8,tower,0,0,.5).scale.y=.6;
+    [0xfff4e2,0xe8825a,0xfff4e2,0xe8825a].forEach((c,i)=>mesh(new R.CylinderGeometry(.42-i*.05,.47-i*.05,.7,9),c,tower,0,.9+i*.7,.5));
+    mesh(new R.IcosahedronGeometry(.32,0),0xffd27a,tower,0,3.7,.5);mesh(new R.ConeGeometry(.45,.5,9),0x4a2a35,tower,0,4.2,.5);
+  }
+  { const L=scapes.cascadas;
+    band(L,-.74,0x3fa9b5,0,.012,18);
+    [[-.92,1.15],[-.62,.8],[.66,.9],[.94,1.25]].forEach(([x,k],i)=>{
+      const o=put(L,x,-.74,k),h=6+(i%2)*1.2;
+      mesh(new R.CylinderGeometry(1.8,2.4,h,7),0x7a6a62,o,0,h/2,-2);
+      mesh(new R.CylinderGeometry(2,1.85,.5,7),0x5f9a3c,o,0,h,-2);
+      [-.8,.6].forEach((d,j)=>mesh(new R.ConeGeometry(.55,1.4,7),0x3f8f55,o,d,h+.9,-2+j));
+      mesh(new R.BoxGeometry(.9,h,.2),0x9fe6f0,o,0,h/2,.45);
+      const drops=[0,1,2,3,4].map(j=>mesh(new R.BoxGeometry(.12,.7,.1),0xffffff,o,(j%3-1)*.25,0,.62));
+      const foam=[-.6,0,.6].map(d=>mesh(new R.IcosahedronGeometry(.45,1),0xeafcff,o,d,0,.8));
+      L.moves.push(t=>{
+        drops.forEach((m,j)=>m.position.y=h-((t/220+j*h/5+i)%h));
+        foam.forEach((m,j)=>m.scale.setScalar(1+Math.sin(t/180+j*2+i)*.18));
+      });
+    });
+  }
+  { const L=scapes.machu;
+    // montañas: la alta y empinada recuerda al Huayna Picchu
+    [[-.85,-.55,3.2,9,0x4f7f62,-4],[.38,-.55,2.4,11,0x3f7457,-3.5],[.68,-.58,2.2,7.5,0x56896a,-3],[-.35,-.6,3,5,0x659775,-3.2],[1,-.6,3,6.5,0x4f7f62,-3.8]]
+      .forEach(([x,y,r,h,c,z])=>mesh(new R.ConeGeometry(r,h,7),c,put(L,x,y),0,h/2,z));
+    band(L,-.6,0x5f9a3c,-2,.02,6);
+    // andenes de piedra con pasto
+    [-1,1].forEach(side=>{
+      const o=put(L,side*.74,-.86);
+      [0,1,2,3].forEach(i=>{
+        const w=5.4-i*1.1,x=side*i*.45;
+        mesh(new R.BoxGeometry(w,.65,1.2),0xa39b8e,o,x,i*.8,-i*.2);
+        mesh(new R.BoxGeometry(w+.1,.18,1.3),0x74b84f,o,x,i*.8+.41,-i*.2);
+      });
+    });
+    // casas incas sin techo
+    [[-.66,-.48,1],[-.4,-.54,.75],[.55,-.5,.9]].forEach(([x,y,k])=>{
+      const o=put(L,x,y,k);
+      mesh(new R.BoxGeometry(1.8,1,.8),0xb8afa0,o,0,.5);
+      [-.8,.8].forEach(d=>mesh(new R.ConeGeometry(.55,.8,4),0xa39b8e,o,d,1.35).scale.z=.4);
+      [-.4,.4].forEach(d=>mesh(new R.BoxGeometry(.28,.5,.1),0x4a3b32,o,d,.35,.42));
+    });
+    // llamas
+    [[-.3,-.78,.9],[.34,-.83,.7]].forEach(([x,y,k],i)=>{
+      const o=put(L,x,y,k),body=group(o),c=i?0xc8955f:0xfff4e2;
+      mesh(new R.BoxGeometry(1.2,.6,.5),c,body,0,.9,.5);
+      [-.45,-.2,.2,.45].forEach(d=>mesh(new R.CylinderGeometry(.08,.08,.65,5),c,body,d,.32,.5));
+      const neck=group(body);neck.position.set(.5,1.1,.5);
+      mesh(new R.BoxGeometry(.26,.9,.3),c,neck,0,.4);mesh(new R.BoxGeometry(.55,.3,.3),c,neck,.15,.9);
+      [-.02,.14].forEach(d=>mesh(new R.ConeGeometry(.07,.28,4),c,neck,d,1.18));
+      L.moves.push(t=>neck.rotation.z=-Math.max(0,Math.sin(t/1900+i*2.5))*.35);
+    });
+  }
+  function scapeFrame(t,a){
+    const land=document.body.dataset.land||"",H=.364*30,k=a>1?1:.55;
+    for(const name in scapes){
+      const L=scapes[name];L.g.visible=name===land;
+      if(!L.g.visible)continue;
+      L.items.forEach(i=>{
+        if(i.wide){i.o.scale.set(H*a,H,1);i.o.position.x=0;i.o.position.y=i.fy*H}
+        else{i.o.position.set(i.fx*H*a,i.fy*H,0);i.o.scale.setScalar(i.k*k)}
+      });
+      L.moves.forEach(f=>f(t,H,a));
+    }
+    return !!land;
+  }
   let w=0,ht=0;
   (function frame(t){
     requestAnimationFrame(frame);
@@ -322,6 +431,10 @@ try{
       });
       T.g.rotation.z=Math.sin(t/1400+i)*.018;
     });
+    const alt=document.body.classList.contains("lago");
+    const scape=scapeFrame(t||0,(cw||1)/(ch||1));
+    hills.visible=!alt&&!scape;stars.visible=!alt&&(!scape||night);
+    if(alt){sunOrb.visible=moonOrb.visible=false;clouds.forEach(c=>c.visible=false)}
     gl.render(scene,cam);
   })(0);
   F=trees;
@@ -680,6 +793,145 @@ zlabel();
 
 if(code){$("#code").value=code;connect()}
 setInterval(tick,250);render();
+</script>
+<script>
+(()=>{
+const R=window.THREE,cv=document.querySelector("#vector"),btns=document.querySelectorAll("#bgs button");
+let raf=0;const made={};
+function pick(name){
+  const own=["desierto","mar","cascadas","machu"];
+  if(!R||!["vector","lago",...own].includes(name))name="lurxios";
+  own.forEach(k=>document.body.classList.toggle("t-"+k,name===k));
+  document.body.dataset.land=own.includes(name)?name:"";
+  document.body.classList.toggle("vec",name==="vector");
+  document.body.classList.toggle("lago",name==="lago");
+  btns.forEach(x=>x.setAttribute("aria-pressed",x.dataset.bg===name));
+  try{localStorage.setItem("bg",name)}catch(e){}
+  cancelAnimationFrame(raf);
+  if(name==="lurxios"||own.includes(name))return;
+  try{
+    made[name]=made[name]||(name==="vector"?build():buildLake());
+    raf=requestAnimationFrame(made[name]);
+  }catch(e){pick("lurxios")}
+}
+function buildLake(){
+  const cv=document.querySelector("#lake"),gl=new R.WebGLRenderer({canvas:cv,antialias:true});
+  const scene=new R.Scene(),cam=new R.PerspectiveCamera(60,1,.1,200);
+  scene.background=new R.Color(0x8fd8e0);scene.fog=new R.Fog(0x8fd8e0,30,85);
+  const hemi=new R.HemisphereLight(0xe8fbff,0x2c4a46,.8),sun=new R.DirectionalLight(0xfff2d0,.75);
+  sun.position.set(-6,7,4);scene.add(hemi,sun);
+  const height=(x,z)=>{
+    const side=Math.max(0,(Math.abs(x)-7)/12),far=Math.max(0,(-z-18)/14);
+    const rough=Math.abs(Math.sin(x*.23+z*.11))*2.6+Math.abs(Math.cos(x*.51-z*.29))*1.4+Math.sin(x*1.3+z*.9)*.35;
+    return -1+Math.min(1.7,side+far)*(1.2+rough*1.7);
+  };
+  let geo=new R.PlaneGeometry(130,80,80,52);geo.rotateX(-Math.PI/2);geo.translate(0,0,-25);
+  geo=geo.toNonIndexed();
+  const pos=geo.attributes.position,col=[],c=new R.Color();
+  for(let i=0;i<pos.count;i++)pos.setY(i,height(pos.getX(i),pos.getZ(i)));
+  for(let i=0;i<pos.count;i+=3){
+    const y=(pos.getY(i)+pos.getY(i+1)+pos.getY(i+2))/3;
+    c.set(y>6?0xf4fbff:y>3.4?0x66788c:y>.5?0x2f6b55:0x8fae6a);
+    for(let j=0;j<3;j++)col.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute("color",new R.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+  const rock=new R.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,side:R.DoubleSide});
+  const land=new R.Mesh(geo,rock),mirror=new R.Mesh(geo,rock);mirror.scale.y=-1;scene.add(land,mirror);
+  const water=new R.Mesh(new R.PlaneGeometry(130,80),new R.MeshBasicMaterial({color:0x2a93a6,transparent:true,opacity:.68,depthWrite:false}));
+  water.rotation.x=-Math.PI/2;water.position.z=-25;scene.add(water);
+  const spots=[];
+  for(let i=0;i<4000&&spots.length<260;i++){
+    const x=(Math.random()-.5)*60,z=8-Math.random()*50,y=height(x,z);
+    if(y>.1&&y<2.6)spots.push([x,y,z]);
+  }
+  const pines=new R.InstancedMesh(new R.ConeGeometry(.35,1.3,6),new R.MeshStandardMaterial({color:0x1f5443,flatShading:true}),spots.length),o=new R.Object3D();
+  spots.forEach(([x,y,z],i)=>{o.position.set(x,y+.55,z);o.scale.setScalar(.6+Math.random()*.8);o.updateMatrix();pines.setMatrixAt(i,o.matrix)});
+  scene.add(pines);
+  const ripples=[...Array(40)].map((_,i)=>{
+    const m=new R.Mesh(new R.PlaneGeometry(.6+(i%4)*.4,.05),new R.MeshBasicMaterial({color:0xd8ffff,transparent:true}));
+    m.rotation.x=-Math.PI/2;m.position.set(((i*7.3)%18)-9,.03,8-((i*5.7)%28));scene.add(m);return m;
+  });
+  const aurora=[0x5dffb0,0x6fd6ff,0xb58cff].map((color,i)=>{
+    const g=new R.PlaneGeometry(90,5,90,1),m=new R.Mesh(g,new R.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,side:R.DoubleSide,blending:R.AdditiveBlending,fog:false}));
+    m.position.set(i*4-4,15+i*3,-60);scene.add(m);return m;
+  });
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches,day=new R.Color(0x8fd8e0),night=new R.Color(0x06142b);
+  let w=0,h=0,n=0;
+  return function frame(now){
+    raf=requestAnimationFrame(frame);
+    const cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;
+    if(cw!==w||ch!==h){w=cw;h=ch;gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.setSize(cw,ch,false);cam.aspect=cw/ch;cam.updateProjectionMatrix()}
+    const t=still?0:now/1000,rest=document.body.classList.contains("brk");
+    n+=((rest?1:0)-n)*.03;
+    scene.background.copy(day).lerp(night,n);scene.fog.color.copy(scene.background);
+    hemi.intensity=.8-.45*n;sun.intensity=.75-.55*n;
+    cam.position.set(still?0:Math.sin(t/14)*1.2,6,14);cam.lookAt(0,4,-10);
+    ripples.forEach((m,i)=>m.material.opacity=(.25+.25*Math.sin(t*1.5+i))*(1-.6*n));
+    aurora.forEach((m,i)=>{
+      m.material.opacity=.3*n;
+      const p=m.geometry.attributes.position;
+      for(let k=0;k<p.count;k++)p.setY(k,(k<p.count/2?2.5:-2.5)+Math.sin(p.getX(k)*.12+t*.4+i*2)*2);
+      p.needsUpdate=true;
+    });
+    gl.render(scene,cam);
+  };
+}
+function build(){
+  const gl=new R.WebGLRenderer({canvas:cv,antialias:true});
+  const scene=new R.Scene(),cam=new R.PerspectiveCamera(60,1,.1,120);
+  const sky=new R.Color(0x0b0724);scene.background=sky;scene.fog=new R.Fog(sky,18,55);
+  cam.position.set(0,3,10);
+  const line=color=>new R.LineBasicMaterial({color,transparent:true,opacity:.85});
+  const wire=(geo,color,parent=scene)=>{const l=new R.LineSegments(new R.EdgesGeometry(geo),line(color));parent.add(l);return l};
+  const solid=(geo,color,parent)=>{const m=new R.Mesh(geo,new R.MeshBasicMaterial({color,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));parent.add(m);return m};
+  // terreno: dos tramos iguales que se repiten sin corte
+  const LEN=48,geo=new R.PlaneGeometry(60,LEN,40,32);geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i),a=z/LEN*Math.PI*2,side=Math.min(1,Math.max(0,(Math.abs(x)-4)/9));
+    pos.setY(i,side*side*(3+1.6*Math.sin(x*.7+a*3)+1.2*Math.cos(x*.31-a*5)));
+  }
+  const gridMat=new R.MeshBasicMaterial({color:0x35e0ff,wireframe:true,transparent:true,opacity:.55});
+  const lands=[0,1].map(()=>{const g=new R.Group();scene.add(g);solid(geo,0x120b33,g);const w=new R.Mesh(geo,gridMat);w.position.y=.02;g.add(w);return g});
+  // planeta con anillos
+  const planet=new R.Group();scene.add(planet);
+  const ball=new R.Group();planet.add(ball);
+  solid(new R.IcosahedronGeometry(3.4,2),0x241153,ball);
+  const skin=wire(new R.IcosahedronGeometry(3.42,2),0xff4fc3,ball);
+  const rings=[4.6,5.2,6.1].map((r,i)=>{const t=new R.Mesh(new R.TorusGeometry(r,.035,4,90),new R.MeshBasicMaterial({color:[0xffd166,0xff4fc3,0x35e0ff][i],fog:false}));t.rotation.x=Math.PI/2.25;t.rotation.y=.22;planet.add(t);return t});
+  planet.traverse(o=>{if(o.material)o.material.fog=false});
+  // cristales flotantes
+  const gems=[...Array(14)].map((_,i)=>{
+    const g=new R.Group(),r=.25+(i%4)*.14,o=new R.OctahedronGeometry(r);
+    solid(o,0x1a1048,g);wire(o,[0xffd166,0x35e0ff,0xff4fc3][i%3],g);g.scale.y=1.7;
+    g.userData={x:(i%2?1:-1)*(2.8+(i*1.37)%6),y:1.5+(i*2.11)%7,z:-((i*3.7)%20)};
+    scene.add(g);return g;
+  });
+  const pts=[];for(let i=0;i<500;i++)pts.push((Math.random()-.5)*110,2+Math.random()*45,-45-Math.random()*10);
+  const sg=new R.BufferGeometry();sg.setAttribute("position",new R.Float32BufferAttribute(pts,3));
+  scene.add(new R.Points(sg,new R.PointsMaterial({color:0xffffff,size:.16,fog:false})));
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w=0,h=0;
+  return function frame(now){
+    raf=requestAnimationFrame(frame);
+    const cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;
+    if(cw!==w||ch!==h){
+      w=cw;h=ch;gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.setSize(cw,ch,false);
+      cam.aspect=cw/ch;cam.updateProjectionMatrix();cam.lookAt(0,4,-10);
+      const tall=cw<ch;planet.position.set(tall?3:13,tall?16:11,-30);planet.scale.setScalar(tall?.8:1);
+    }
+    const t=still?0:now/1000,rest=document.body.classList.contains("brk");
+    gridMat.color.lerp(new R.Color(rest?0x7dffb8:0x35e0ff),.03);
+    lands.forEach((g,i)=>g.position.z=(t*(rest?.8:2))%LEN-i*LEN);
+    ball.rotation.y=t*.08;rings.forEach((r,i)=>r.rotation.z=t*.05*(i+1));
+    gems.forEach((g,i)=>{const u=g.userData;g.position.set(u.x,u.y+Math.sin(t+i)*.35,u.z);g.rotation.y=t*.4+i});
+    gl.render(scene,cam);
+  };
+}
+btns.forEach(b=>b.onclick=()=>pick(b.dataset.bg));
+let saved="lurxios";try{saved=localStorage.getItem("bg")||saved}catch(e){}
+pick(saved);
+})();
 </script>
 </body>
 </html>
