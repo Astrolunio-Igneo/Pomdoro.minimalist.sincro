@@ -71,6 +71,8 @@ details[open]{background:rgba(20,16,40,.92);border-radius:18px;padding:8px}
 body>#dial{width:calc(min(52vw,25vh)*var(--k))}#dial #time{transition:font-size 1s}
 @media(min-aspect-ratio:1/1){body>#dial{width:calc(min(30vw,27vh)*var(--k))}#dial #time{font-size:calc(min(7.5vw,7.5vh)*var(--k))}}
 @media(max-aspect-ratio:1/1){body>#dial{width:min(calc(min(64vw,28vh)*var(--k)),88vw)}#dial #time{font-size:calc(min(15.5vw,7vh)*var(--k))}}
+body>#zen{background:linear-gradient(#3b2f7a,#c2649b 38%,#ffb37a 62%,#ffe3b0)}
+#zinfo{background:rgba(255,246,232,.82);border-radius:20px 20px 0 0;max-height:34%}
 </style>
 </head>
 <body>
@@ -192,7 +194,11 @@ try{
   const sun=new R.DirectionalLight(0xffc98a,.9);sun.position.set(3,5,4);scene.add(sun);
   mesh(new R.CylinderGeometry(2.35,2.15,.28,14),0x5f9a3c,scene,0,-.14);
   mesh(new R.CylinderGeometry(2.15,1.1,.8,14),0x6b4329,scene,0,-.68);
-  for(let i=0;i<26;i++){const a=i*2.4,r=.5+(i*.37)%1.7;mesh(new R.ConeGeometry(.05,.18,4),i%5?0x7fbf4d:0xffd9a0,scene,Math.cos(a)*r,.08,Math.sin(a)*r)}
+  for(let i=0;i<26;i++){
+    const a=i*2.4,r=.5+(i*.37)%1.7,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    mesh(new R.CylinderGeometry(.012,.012,.1,4),0x3f8f45,scene,x,.05,z);
+    mesh(new R.SphereGeometry(i%5?.045:.065,8,6),[0xffb6d0,0xfff3b0,0xffffff,0xc9b3ff][i%4],scene,x,.12,z);
+  }
   const greens=[0x3f9b4f,0x55b85a,0x74cc62,0x2f8a52];
   const trees=[[0,.45],[-1.3,-.25],[1.3,-.25],[0,-1.15]].map(([x,z])=>{
     const g=new R.Group();g.position.set(x,0,z);scene.add(g);
@@ -252,7 +258,7 @@ try{
     });
   const hills=group(cam);
   [[-.95,.3,0x6d5592],[-.6,.2,0x7d629c],[-.2,.14,0x6d5592],[.25,.17,0x7d629c],[.62,.26,0x6d5592],[.98,.33,0x7d629c]]
-    .forEach(([fx,fh,c],i)=>{const m=flat(new R.ConeGeometry(1,1,5),c,hills);m.userData={fx,fh};m.material.transparent=true;m.material.opacity=.55;m.position.z=-i*.1});
+    .forEach(([fx,fh,c],i)=>{const m=flat(new R.SphereGeometry(1,24,12),c,hills);m.userData={fx,fh};m.material.transparent=true;m.material.opacity=.55;m.position.z=-i*.1});
   const sunOrb=group(cam),moonOrb=group(cam);
   flat(new R.IcosahedronGeometry(1,2),0xffd27a,sunOrb);
   const halo=flat(new R.IcosahedronGeometry(1.5,2),0xffb060,sunOrb);halo.material.transparent=true;halo.material.opacity=.22;halo.material.depthWrite=false;
@@ -267,7 +273,7 @@ try{
     const hh=T*30;
     hills.children.forEach(m=>{
       const {fx,fh}=m.userData,tall=fh*hh*(side?2:1.1);
-      m.scale.set(hh*a*.34*(side?1:1.6),tall,1);m.position.x=fx*hh*a;m.position.y=-hh+tall/2;
+      m.scale.set(hh*a*.34*(side?1:1.6),tall,1);m.position.x=fx*hh*a;m.position.y=-hh;
     });
     const sky=T*25;
     [sunOrb,moonOrb].forEach(o=>{o.position.set((side?.66:.68)*sky*a,(side?.5:.2)*sky,-25);o.scale.setScalar(side?.85:.45)});
@@ -452,6 +458,87 @@ const TYPES=[
   {name:"Cerezo",at:10,c:"#f2a7bd",shape:"round"},{name:"Sauce",at:20,c:"#9cbf5a",shape:"willow"},
   {name:"Arce rojo",at:35,c:"#cf4f36",shape:"round"},{name:"Bonsái",at:50,c:"#3d8a4f",shape:"bonsai"},
   {name:"Árbol dorado",at:100,c:"#e8b73a",shape:"round"}];
+const RARE=[{name:"Bambú de jade",at:40,c:"#52c27a"},{name:"Loto lunar",at:50,c:"#ff8fc7"},
+  {name:"Cactus del desierto",at:75,c:"#ff9f43"},{name:"Árbol de cristal",at:100,c:"#6fe3ff"}];
+let zfx=[];
+function glow(m,c,k){if(m.material.emissive){m.material.emissive.set(c);m.material.emissiveIntensity=k}return m}
+function rarePlant(i,g,c){
+  if(i===0)[[-.25,0,1.5],[.05,.15,1.9],[.3,-.1,1.2]].forEach(([x,z,y])=>{
+    mesh(new R.CylinderGeometry(.07,.08,y,7),c,g,x,y/2,z);
+    for(let j=1;j<4;j++)mesh(new R.TorusGeometry(.085,.02,5,10),"#2f8a55",g,x,y*j/4,z).rotation.x=Math.PI/2;
+    mesh(new R.ConeGeometry(.12,.45,4),"#8be08f",g,x+.18,y,z).rotation.z=-1.1;
+  });
+  else if(i===1){
+    mesh(new R.CylinderGeometry(.62,.62,.06,20),"#3aa7d8",g,0,.05);
+    for(let j=0;j<8;j++){const a=j*.785,p=mesh(new R.ConeGeometry(.13,.5,5),j%2?c:"#ffc2e0",g,Math.cos(a)*.22,.3,Math.sin(a)*.22);p.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8)}
+    glow(mesh(new R.IcosahedronGeometry(.14,1),"#ffe27a",g,0,.32),"#ffb000",.7);
+  }else if(i===2){
+    mesh(new R.CylinderGeometry(.2,.22,1.3,9),"#3f9f5f",g,0,.65);
+    [-1,1].forEach(s=>{mesh(new R.CylinderGeometry(.1,.1,.35,7),"#3f9f5f",g,s*.3,.7).rotation.z=Math.PI/2;mesh(new R.CylinderGeometry(.1,.1,.5,7),"#3f9f5f",g,s*.45,.9);mesh(new R.IcosahedronGeometry(.11,0),c,g,s*.45,1.2)});
+    mesh(new R.IcosahedronGeometry(.16,0),"#ff5e7e",g,0,1.38);
+  }else{
+    mesh(new R.CylinderGeometry(.06,.14,.9,6),"#cfe9ff",g,0,.45);
+    [[0,1.35,0,.45],[-.38,1,.1,.26],[.4,1.1,-.1,.28],[0,1.9,0,.22]].forEach(([x,y,z,r],j)=>zfx.push({k:"spin",m:glow(mesh(new R.IcosahedronGeometry(r,0),j%2?"#c59bff":c,g,x,y,z),"#3aa0ff",.45),y,p:j}));
+  }
+}
+function decorZen(total){
+  zfx=[];
+  mesh(new R.CylinderGeometry(9,9,.1,48),"#3d9fc4",zland,0,-.6);
+  RARE.forEach((t,i)=>{
+    const a=i*Math.PI/2+.8,g=new R.Group();g.position.set(Math.cos(a)*5.3,-.15,Math.sin(a)*5.3);zland.add(g);
+    mesh(new R.CylinderGeometry(.85,.65,.5,10),total>=t.at?"#7cc46a":"#9a96a0",g,0,-.25);
+    if(total>=t.at)rarePlant(i,g,t.c);
+    else mesh(new R.DodecahedronGeometry(.25),"#77727f",g,0,.2);
+  });
+  for(let i=0;i<9;i++){
+    const a=i*.698,m=mesh(new R.SphereGeometry(1.9+(i%3)*.3,20,12),["#7d6fb0","#5f97a0","#a27ca8"][i%3],zland,Math.cos(a)*8.3,-.6,Math.sin(a)*8.3);
+    m.scale.y=.45+(i%4)*.1;m.material.flatShading=false;
+  }
+  for(let i=0;i<6;i++){
+    const a=i*1.047+.2,m=glow(mesh(new R.SphereGeometry(.2,12,10),"#ffd08a",zland,Math.cos(a)*6.6,1.4,Math.sin(a)*6.6),"#ff9a3a",.9);
+    m.scale.y=1.25;zfx.push({k:"lamp",m,p:i});
+  }
+  snail();
+  for(let i=0;i<34;i++){
+    const m=mesh(new R.IcosahedronGeometry(i%4?.06:.045,0),i%4?"#ff9ec4":"#ffe27a",zscene);
+    if(!(i%4))glow(m,"#ffc400",1);
+    zfx.push({k:"petal",m,x:Math.random()*12-6,z:Math.random()*10-5,p:Math.random()*5,fly:!(i%4)});
+  }
+}
+function snail(){
+  const g=new R.Group();zland.add(g);g.scale.setScalar(1.15);
+  const ball=(p,c,r,x,y,z)=>mesh(new R.SphereGeometry(r,14,10),c,p,x,y,z);
+  ball(g,"#f2c59a",.17,0,.13,0).scale.set(2.3,.75,1);
+  ball(g,"#f2c59a",.16,.33,.28,0);
+  [-1,1].forEach(s=>{mesh(new R.CylinderGeometry(.018,.018,.24,6),"#f2c59a",g,.37,.47,s*.07).rotation.x=s*.25;ball(g,"#3b2a30",.04,.37,.6,s*.1)});
+  ball(g,"#c9785a",.3,-.12,.4,0).scale.set(1,1,.7);
+  [.2,.11].forEach(r=>[-1,1].forEach(s=>mesh(new R.TorusGeometry(r,.028,6,20),"#f6d7a7",g,-.12,.4,s*.215)));
+  const can=new R.Group();can.position.set(.52,.46,0);g.add(can);
+  mesh(new R.CylinderGeometry(.1,.12,.18,12),"#5fb4c9",can);
+  mesh(new R.TorusGeometry(.09,.018,6,14),"#5fb4c9",can,-.04,.1,0);
+  mesh(new R.CylinderGeometry(.022,.03,.26,8),"#5fb4c9",can,.18,.04,0).rotation.z=-1;
+  const drops=[...Array(12)].map(()=>ball(zland,"#bfeaff",.035,0,0,0));
+  zfx.push({k:"snail",g,can,drops});
+}
+function zsnail(f,t){
+  const s=t/1000,step=Math.floor(s/9),ph=s-step*9,u=Math.min(1,ph/5),move=u*u*(3-2*u);
+  const a=.8+(step-1+move)*Math.PI/2,w=Math.max(0,Math.min(1,ph-5,9-ph)),r=4.2;
+  f.g.position.set(Math.cos(a)*r,Math.sin(s*7)*.012*(1-w),Math.sin(a)*r);
+  f.g.rotation.y=-a-Math.PI/2*(1-w);
+  f.can.rotation.z=-.6*w;
+  f.drops.forEach((d,i)=>{
+    const q=(s*1.3+i/12)%1,out=r+.9+q*.3;
+    d.visible=w>.7;d.position.set(Math.cos(a)*out+Math.sin(i*5)*.07,.55-q*q*.5,Math.sin(a)*out+Math.cos(i*3)*.07);
+  });
+}
+function zanim(t){
+  zfx.forEach(f=>{
+    if(f.k==="snail"){zsnail(f,t);return}
+    if(f.k==="lamp"){f.m.position.y=1.4+Math.sin(t/1300+f.p)*.25;return}
+    if(f.k==="spin"){f.m.rotation.y=t/900+f.p;f.m.position.y=f.y+Math.sin(t/700+f.p)*.07}
+    else{const s=t/1000+f.p;f.m.position.set(f.x+Math.sin(s)*.5,f.fly?.8+Math.sin(s*1.7)*.4:4-(s*.6)%4.2,f.z+Math.cos(s*.8)*.4);f.m.rotation.x=s*2}
+  });
+}
 let zgl,zscene,zcam,zland,zraf;
 function zenTree(type,parent){
   const g=new R.Group();parent.add(g);const c=type.c;
@@ -478,6 +565,7 @@ function buildGarden(total){
   mesh(new R.CylinderGeometry(4.3,4.1,.35,32),"#e6d5ac",zland,0,-.18);
   [1.2,2.1,3,3.9].forEach(r=>mesh(new R.TorusGeometry(r,.025,4,72),"#cbb785",zland).rotation.x=Math.PI/2);
   [[-3.2,1.4,.34],[-2.8,1.8,.2],[3.1,-1.7,.4],[.4,3.4,.22]].forEach(([x,z,r])=>mesh(new R.DodecahedronGeometry(r),"#8f8b85",zland,x,r*.6,z));
+  decorZen(total);
   const first=Math.max(0,total-40);
   for(let i=first;i<total;i++){
     const unlocked=TYPES.filter(t=>t.at<=i+1),type=TYPES.find(t=>t.at===i+1)||unlocked[i%unlocked.length];
@@ -491,16 +579,17 @@ function zframe(t){
   const c=$("#garden"),w=c.clientWidth,hh=c.clientHeight;
   if(w&&hh&&(w!==zw||hh!==zh)){
     zw=w;zh=hh;zgl.setPixelRatio(Math.min(2,devicePixelRatio));zgl.setSize(w,hh,false);
-    zcam.aspect=w/hh;const d=Math.max(10,4.6/(.364*zcam.aspect));
+    zcam.aspect=w/hh;const d=Math.max(12.5,6/(.364*zcam.aspect));
     zcam.position.set(0,d*.62,d*.8);zcam.lookAt(0,0,0);zcam.updateProjectionMatrix();
   }
-  zland.rotation.y=t/14000;
+  zland.rotation.y=t/14000;zanim(t);
   zgl.render(zscene,zcam);
 }
 $("#openzen").onclick=()=>{
-  const total=Object.values(S.log||{}).reduce((a,x)=>a+x.p,0),next=TYPES.find(t=>t.at>total);
+  const total=Object.values(S.log||{}).reduce((a,x)=>a+x.p,0),next=[...TYPES,...RARE].sort((a,b)=>a.at-b.at).find(t=>t.at>total);
   $("#ztotal").textContent=total+" árboles plantados"+(next?" · faltan "+(next.at-total)+" para "+next.name:" · colección completa");
   $("#ztypes").innerHTML=TYPES.map(t=>`<span style="--c:${t.c}" class="${t.at>total?"locked":""}">${t.name}${t.at>total?" · "+t.at:""}</span>`).join("");
+  $("#ztypes").innerHTML+=RARE.map(t=>`<span style="--c:${t.c}" class="${t.at>total?"locked":""}">✨ ${t.name}${t.at>total?" · "+t.at:""}</span>`).join("");
   $("#stats").close();$("#zen").showModal();
   try{
     zgl=zgl||new R.WebGLRenderer({canvas:$("#garden"),alpha:true,antialias:true});
