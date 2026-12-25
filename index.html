@@ -97,6 +97,10 @@ body.t-foco>div#war{display:block}body.t-foco>canvas#forest{display:none}
 #war::after{content:"";position:absolute;inset:0;background:radial-gradient(transparent 25%,rgba(0,0,0,.85)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
 body.t-foco #time{text-shadow:0 0 12px #000}
 @media(prefers-reduced-motion:reduce){#war img.on{animation:none}}
+#zinfo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));max-height:24%;font-size:.85rem;flex:none}
+#zinfo .row{margin:0!important}#zinfo button{padding:6px 14px}#ztotal{margin:0}
+#ztypes{flex-basis:100%;gap:5px;font-size:.74rem}#ztypes span{padding:2px 9px;border-width:1px}
+@media(max-aspect-ratio:1/1){#ztypes{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}#ztypes span{flex:none}}
 </style>
 </head>
 <body>
@@ -140,7 +144,7 @@ body.t-foco #time{text-shadow:0 0 12px #000}
 <h2 id="wt"></h2><div id="week"></div>
 <h2 id="mt"></h2><div id="month"></div>
 <h2>Fondo</h2>
-<div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button></div>
+<div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="alpes">Alpenia 5120</button><button data-bg="glaciar">Glacira 8046</button><button data-bg="boreal">Borelia 3390</button><button data-bg="aurora">Aurorion 1111</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button></div>
 <h2>Sonido y avisos</h2>
 <div class="row"><button id="sound"></button><button id="test">Probar</button><button id="notif">Activar notificaciones</button></div>
 <label>Volumen <input type="range" id="vol" min="0" max="100" style="width:180px;vertical-align:middle"></label>
@@ -440,6 +444,69 @@ try{
       L.moves.push((t,H,a)=>m.position.set((((t/4000+i*.23)%2)-1)*H*a,(-.73-(i%3)*.035)*H,-.6));
     }
   }
+  // islas mimetizadas: misma forma, colores y detalles según el fondo
+  // [suelo, tierra, hojas, carpas, rocas, flores, detalle, llama]
+  const THEMES={
+    aurora:[0xdcefff,0x2b3563,0x1f6f68,0x7a4fd0,0x8da6d8,0x9dffd8,"ice"],
+    vector:[0x2a1d66,0x140d38,0x35e0ff,0xff4fc3,0x4b3a9a,0xffd166,"fire",[0xff4fc3,0x35e0ff,0xffffff]],
+    lago:[0x8fae6a,0x4f4038,0x2f6b55,0xd9704a,0x8b98a8,0xffffff,"fire"],
+    alpes:[0xf6e6ea,0x6b5b7e,0x35605a,0xc0525e,0x8d7f9e,0xffc9d6,"fire"],
+    glaciar:[0xf4fbff,0x7d98b3,0x9fd0d8,0x3f7fc4,0xb9d4e8,0xbfe8ff,"ice"],
+    boreal:[0xcfe6ff,0x34466b,0x2c6a66,0x6b5bb5,0x7b90b8,0x8fffd0,"fire",[0x22d98a,0x6fd6ff,0xe0fff4]],
+    desierto:[0xe6c07a,0xb5763f,0x6f9a48,0xc8503a,0xc99a68,0xff7a9a,"water"],
+    mar:[0xf3dfae,0xb8915e,0x2fa88a,0x2f8fd0,0xd8c8b0,0xff8a70,"coral"],
+    cascadas:[0x4fae78,0x4a5a50,0x2f9a72,0xe8f0d8,0x7f9a92,0xc8fff0,"water"],
+    machu:[0x8a9a55,0x8d7a62,0x4f8a45,0xc0392b,0xa39b8e,0xffd24a,"fire"],
+    castillo:[0x6f9a58,0x6e6872,0x4f8a50,0x7a3f6a,0xbcb4c4,0xfff0a0,"fire"],
+    selva:[0x2f8a52,0x3d2c1e,0x1f7a45,0xd9a84a,0x6f8a70,0xff6fae,"shroom"]
+  };
+  const SLOT={0x6aa84a:0,0x6b4329:1,0x3f9b4f:2,0x55b85a:2,0x74cc62:2,0x2f8a52:2,0x3f8f55:2,0x3f8f45:2,0xe8825a:3,0x9b96a8:4,0x8d8a94:4,0xffb6d0:5,0xfff3b0:5,0xc9b3ff:5};
+  const skin=[],walk=o=>{
+    if(o===jungle||o===flies||fires.some(f=>f.fl[0].parent===o))return;
+    if(o.isMesh){o.material=o.material.clone();const h=o.material.color.getHex();skin.push({m:o.material,h,slot:SLOT[h]})}
+    o.children.forEach(walk);
+  };
+  [land,...islets.map(i=>i.g)].forEach(walk);
+  // el suelo principal puede usar otro verde: se toma la malla más ancha
+  const top=land.children.filter(o=>o.isMesh&&o.geometry.type==="CylinderGeometry").sort((a,b)=>b.geometry.parameters.radiusTop-a.geometry.parameters.radiusTop)[0];
+  if(top)skin.find(k=>k.m===top.material).slot=0;
+  const lit=(c,op=1)=>new R.MeshBasicMaterial({color:c,transparent:op<1,opacity:op});
+  const spots=fires.map(f=>{
+    const g=f.fl[0].parent,wood=g.children.filter(o=>o.isMesh&&o.geometry.type==="CylinderGeometry"),kinds={};
+    const make=n=>{const k=group(g);k.visible=false;kinds[n]=k;return k};
+    const add=(k,geo,mat,x=0,y=0,z=0)=>{const m=new R.Mesh(geo,mat);m.position.set(x,y,z);k.add(m);return m};
+    const water=make("water");
+    add(water,new R.CylinderGeometry(.27,.27,.06,16),lit(0x3fb6e0,.85),0,.05);
+    const jet=add(water,new R.CylinderGeometry(.025,.06,.6,8),lit(0xbdf0ff,.75),0,.35);
+    const drops=[...Array(24)].map(()=>add(water,new R.SphereGeometry(.035,6,5),lit(0xdff8ff,.9)));
+    const ice=make("ice");
+    [[0,0,.7],[-.15,.05,.45],[.14,-.04,.5],[.03,.15,.3]].forEach(([x,z,h],i)=>add(ice,new R.ConeGeometry(.1,h,5),lit(i%2?0xe8fbff:0x8fdcff,.85),x,h/2,z).rotation.z=-x);
+    const coral=make("coral");
+    [[0,0,.55],[-.17,.02,.4],[.17,.04,.42],[.02,.16,.3]].forEach(([x,z,h],i)=>{const c=i%2?0xff8a70:0xff5f8a;add(coral,new R.CylinderGeometry(.04,.06,h,6),lit(c),x,h/2,z).rotation.z=-x*1.5;add(coral,new R.SphereGeometry(.07,8,6),lit(c),x*1.5,h,z)});
+    const shroom=make("shroom");
+    [[0,0,.42],[-.2,.08,.26],[.19,.05,.3]].forEach(([x,z,h])=>{add(shroom,new R.CylinderGeometry(.035,.05,h,6),lit(0xf1e8d0),x,h/2,z);add(shroom,new R.SphereGeometry(h*.4,12,6,0,6.29,0,1.57),lit(0x7dffb8),x,h,z)});
+    return {f,g,wood,kinds,jet,drops};
+  });
+  let themed=null,kind="fire";
+  function theme(t){
+    const name=document.body.dataset.bg||"";
+    if(name!==themed){
+      themed=name;const th=THEMES[name];kind=th?th[6]:"fire";
+      skin.forEach(k=>k.m.color.setHex(th&&k.slot!==undefined?th[k.slot]:k.h));
+      flies.material.color.setHex(th?th[5]:0xfff08a);
+      const flame=th&&th[7]||[0xff5a1f,0xff9a2e,0xffe27a];
+      spots.forEach(s=>{
+        s.wood.forEach(m=>m.visible=kind==="fire");s.f.fl.forEach((m,i)=>{m.visible=kind==="fire";m.material.color.setHex(flame[i])});
+        s.f.light.color.setHex(th&&th[7]?th[7][0]:0xff8a30);
+        for(const n in s.kinds)s.kinds[n].visible=n===kind;
+      });
+    }
+    if(kind!=="fire")spots.forEach(s=>s.f.light.intensity=0);
+    if(kind==="water")spots.forEach(s=>{
+      s.jet.scale.y=1+Math.sin(t/160)*.08;
+      s.drops.forEach((d,i)=>{const q=(t/900+i/24)%1,a=i*2.4;d.position.set(Math.cos(a)*q*.3,.65+q*.5-q*q*1.1,Math.sin(a)*q*.3)});
+    });
+  }
   function scapeFrame(t,a){
     const land=document.body.dataset.land||"",H=.364*30,k=a>1?1:.55;
     for(const name in scapes){
@@ -502,6 +569,7 @@ try{
     if(foco){islets.forEach(i=>i.g.visible=false);clouds.forEach(c=>c.visible=false);sunOrb.visible=moonOrb.visible=false}
     hills.visible=!alt&&!scape;stars.visible=!alt&&!foco&&(!scape||night);
     if(alt){sunOrb.visible=moonOrb.visible=false;clouds.forEach(c=>c.visible=false)}
+    theme(t||0);
     gl.render(scene,cam);
   })(0);
   F=trees;
@@ -759,8 +827,8 @@ function zframe(t){
   const c=$("#garden"),w=c.clientWidth,hh=c.clientHeight;
   if(w&&hh&&(w!==zw||hh!==zh)){
     zw=w;zh=hh;zgl.setPixelRatio(Math.min(2,devicePixelRatio));zgl.setSize(w,hh,false);
-    zcam.aspect=w/hh;const d=Math.max(12.5,6/(.364*zcam.aspect));
-    zcam.position.set(0,d*.62,d*.8);zcam.lookAt(0,0,0);zcam.updateProjectionMatrix();
+    zcam.aspect=w/hh;const d=Math.max(10,4.8/(.364*zcam.aspect));
+    zcam.position.set(0,d*.62,d*.8);zcam.lookAt(0,0,.5);zcam.updateProjectionMatrix();
   }
   zland.rotation.y=t/14000;zanim(t);
   zgl.render(zscene,zcam);
@@ -864,27 +932,128 @@ setInterval(tick,250);render();
 <script>
 (()=>{
 const R=window.THREE,cv=document.querySelector("#vector"),btns=document.querySelectorAll("#bgs button");
-let raf=0;const made={};
+let raf=0,lakeGl;const made={};
+const LAKES={
+  aurora:{ultra:true},
+  lago:{},
+  alpes:{top:0x4a5aa8,sky:0xffc4a3,water:0x8a6fa0,cols:[0xfff1ee,0x6b5b7e,0x35504f,0xa89a6a],pine:0x27423f,snow:4.6,sun:0xffe3a8},
+  glaciar:{top:0x3f7fc4,sky:0xdff3ff,water:0x2f86b8,cols:[0xffffff,0x7d98b3,0xdcecf8,0xf4fbff],pine:0x2d5a66,snow:3,sun:0xfffbe8,flakes:true},
+  boreal:{top:0x050b24,sky:0x23607a,water:0x0f4a5c,cols:[0xcfe6ff,0x34466b,0x17393f,0x4d6a72],pine:0x0e2c30,snow:3.8,sun:0xeaf2ff,aur:.26,stars:true}
+};
 function pick(name){
+  setTimeout(()=>document.body.dataset.bg=document.querySelector('#bgs [aria-pressed="true"]')?.dataset.bg||"");
   const own=["desierto","mar","cascadas","machu","castillo","selva","foco"];
-  if(!R||!["vector","lago",...own].includes(name))name="lurxios";
+  if(!R||!["vector",...Object.keys(LAKES),...own].includes(name))name="lurxios";
   own.forEach(k=>document.body.classList.toggle("t-"+k,name===k));
   document.body.dataset.land=own.includes(name)?name:"";
   document.body.classList.toggle("vec",name==="vector");
-  document.body.classList.toggle("lago",name==="lago");
+  document.body.classList.toggle("lago",name in LAKES);
   btns.forEach(x=>x.setAttribute("aria-pressed",x.dataset.bg===name));
   try{localStorage.setItem("bg",name)}catch(e){}
   cancelAnimationFrame(raf);
   if(name==="lurxios"||own.includes(name))return;
   try{
-    made[name]=made[name]||(name==="vector"?build():buildLake());
+    made[name]=made[name]||(name==="vector"?build():(LAKES[name].ultra?buildAurora():buildLake(LAKES[name])));
     raf=requestAnimationFrame(made[name]);
   }catch(e){pick("lurxios")}
 }
-function buildLake(){
-  const cv=document.querySelector("#lake"),gl=new R.WebGLRenderer({canvas:cv,antialias:true});
+function buildAurora(){
+  const cv=document.querySelector("#lake"),gl=lakeGl=lakeGl||new R.WebGLRenderer({canvas:cv,antialias:true});
+  const scene=new R.Scene(),cam=new R.PerspectiveCamera(60,1,.1,300),world=new R.Group(),U={t:{value:0},boost:{value:1}};
+  scene.background=new R.Color(0x020817);scene.fog=new R.Fog(0x0a2036,45,130);
+  const add=(o,parent=world)=>{parent.add(o);return o};
+  const shader=(vertexShader,fragmentShader,extra={})=>new R.ShaderMaterial(Object.assign({uniforms:U,vertexShader,fragmentShader,transparent:true,depthWrite:false,side:R.DoubleSide},extra));
+  // cielo
+  add(new R.Mesh(new R.SphereGeometry(160,32,24),shader(
+    "varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    "varying float h;void main(){float y=abs(h);vec3 c=mix(vec3(.05,.2,.27),vec3(.03,.06,.18),smoothstep(0.,.22,y));gl_FragColor=vec4(mix(c,vec3(.005,.01,.05),smoothstep(.22,.6,y)),1.);}",
+    {transparent:false})),scene);
+  // cortinas de aurora
+  const vert="uniform float t;uniform float seed;varying vec2 v;void main(){v=uv;vec3 p=position;p.z+=sin(p.x*.045+t*.18+seed)*11.+sin(p.x*.12-t*.3+seed*2.)*3.5;p.y+=sin(p.x*.06+t*.22+seed*3.)*3.+uv.y*sin(p.x*.2+t*.5)*1.2;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}";
+  const frag="uniform float t;uniform float boost;uniform float seed;uniform vec3 low;uniform vec3 high;varying vec2 v;float h(float n){return fract(sin(n)*43758.5453);}float nz(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}void main(){float x=v.x+sin(v.x*9.+t*.12+seed)*.025;float rays=.3+.9*pow(nz(x*110.+t*.7+seed*9.),2.)+.5*nz(x*37.-t*.45);float wave=.35+.85*nz(x*7.+t*.16+seed*5.);float body=smoothstep(0.,.07,v.y)*pow(1.-v.y,1.5);float edge=smoothstep(0.,.18,v.x)*smoothstep(1.,.82,v.x);vec3 c=mix(low,high,smoothstep(.12,.75,v.y))+vec3(.5,.7,.6)*pow(1.-v.y,12.);gl_FragColor=vec4(c,body*rays*wave*edge*.8*boost);}";
+  [[0x35ff9e,0x7b4dff,-82,20,30,.0],[0x4dffd2,0x2f7bff,-70,17,22,2.1],[0x8dff6a,0xff4fc0,-96,30,34,4.4]].forEach(([low,high,z,y,hh,seed])=>{
+    const m=shader(vert,frag,{blending:R.AdditiveBlending,uniforms:{t:U.t,boost:U.boost,seed:{value:seed},low:{value:new R.Color(low)},high:{value:new R.Color(high)}}});
+    const a=add(new R.Mesh(new R.PlaneGeometry(190,hh,220,1),m));a.position.set(0,y,z);a.renderOrder=2;
+  });
+  // estrellas que titilan
+  const pts=[],ph=[];for(let i=0;i<1400;i++){pts.push((Math.random()-.5)*220,3+Math.random()*75,-110-Math.random()*20);ph.push(Math.random()*6.28)}
+  const sg=new R.BufferGeometry();sg.setAttribute("position",new R.Float32BufferAttribute(pts,3));sg.setAttribute("ph",new R.Float32BufferAttribute(ph,1));
+  add(new R.Points(sg,shader("uniform float t;attribute float ph;varying float a;void main(){a=.45+.55*sin(t*1.4+ph*7.);gl_PointSize=1.+fract(ph*13.)*2.6;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    "varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.9,.96,1.,a*smoothstep(.5,.1,d));}")));
+  // luna con halo
+  [[2.2,1],[3.4,.16],[5.5,.06]].forEach(([rad,op])=>{const m=add(new R.Mesh(new R.CircleGeometry(rad,48),new R.MeshBasicMaterial({color:0xeaf6ff,transparent:true,opacity:op,depthWrite:false,fog:false})));m.position.set(-30,33,-105)});
+  // cordillera
+  const hs=(x,z)=>{const n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)};
+  const noise=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),a=x-i,b=z-j,u=a*a*(3-2*a),w=b*b*(3-2*b);return (hs(i,j)*(1-u)+hs(i+1,j)*u)*(1-w)+(hs(i,j+1)*(1-u)+hs(i+1,j+1)*u)*w};
+  const ridge=(x,z)=>{let a=0,k=1,f=.07;for(let i=0;i<4;i++){const n=1-Math.abs(noise(x*f,z*f)*2-1);a+=n*n*k;k*=.5;f*=2.1}return a};
+  const height=(x,z)=>{const side=Math.max(0,(Math.abs(x)-8)/14),far=Math.max(0,(-z-24)/18);return -1.2+Math.min(1.2,side+far)*ridge(x,z)*8};
+  let geo=new R.PlaneGeometry(170,80,170,90);geo.rotateX(-Math.PI/2);geo.translate(0,0,-28);geo=geo.toNonIndexed();
+  const pos=geo.attributes.position,col=[],c=new R.Color();
+  for(let i=0;i<pos.count;i++)pos.setY(i,height(pos.getX(i),pos.getZ(i)));
+  for(let i=0;i<pos.count;i+=3){
+    const ys=[0,1,2].map(j=>pos.getY(i+j)),y=(ys[0]+ys[1]+ys[2])/3,steep=Math.max(...ys)-Math.min(...ys);
+    c.set(y>3.2&&steep<1.5?0xe6f4ff:y>6?0xa9c4e8:y>.6?0x27365c:0xb9d2ea);
+    for(let j=0;j<3;j++)col.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute("color",new R.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+  add(new R.Mesh(geo,new R.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,side:R.DoubleSide})));
+  // bosque nevado
+  const spots=[];for(let i=0;i<9000&&spots.length<520;i++){const x=(Math.random()-.5)*80,z=9-Math.random()*55,y=height(x,z);if(y>0&&y<2.8)spots.push([x,y,z,.5+Math.random()*.9])}
+  const o=new R.Object3D();
+  [[.42,1,.5,0x0d3138],[.3,.75,1,0x17484c],[.17,.5,1.4,0xcde6f5]].forEach(([rad,hh,up,color])=>{
+    const m=new R.InstancedMesh(new R.ConeGeometry(rad,hh,7),new R.MeshStandardMaterial({color,flatShading:true,side:R.DoubleSide}),spots.length);
+    spots.forEach(([x,y,z,k],i)=>{o.position.set(x,y+up*k,z);o.scale.setScalar(k);o.updateMatrix();m.setMatrixAt(i,o.matrix)});add(m);
+  });
+  scene.add(world);
+  const mirror=world.clone();mirror.scale.y=-1;scene.add(mirror);
+  // lago con ondas
+  const water=new R.Mesh(new R.PlaneGeometry(170,90,1,1),shader(
+    "varying vec3 q;void main(){q=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}",
+    "uniform float t;uniform float boost;varying vec3 q;void main(){float w=sin(q.z*3.2+t*1.6+sin(q.x*.7+t*.4)*2.)*sin(q.z*1.3-t+q.x*.25);float glint=smoothstep(.78,1.,w);vec3 c=vec3(.01,.08,.14)+glint*vec3(.2,.75,.6)*boost;gl_FragColor=vec4(c,.5+glint*.25);}"));
+  water.rotation.x=-Math.PI/2;water.position.z=-28;water.renderOrder=5;scene.add(water);
+  // luces
+  const hemi=new R.HemisphereLight(0x6f8fd8,0x06121f,.65),moon=new R.DirectionalLight(0xbfd4ff,.45),glow=new R.DirectionalLight(0x3dffb0,.5);
+  moon.position.set(-8,9,4);glow.position.set(5,10,-8);scene.add(hemi,moon,glow);
+  // nieve y estrella fugaz
+  const fl=[];for(let i=0;i<500;i++)fl.push((Math.random()-.5)*40,Math.random()*18,12-Math.random()*40);
+  const fg=new R.BufferGeometry();fg.setAttribute("position",new R.Float32BufferAttribute(fl,3));
+  scene.add(new R.Points(fg,new R.PointsMaterial({color:0xeaffff,size:.08,transparent:true,opacity:.7})));
+  const shoot=new R.Mesh(new R.PlaneGeometry(7,.09),new R.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,fog:false}));
+  shoot.rotation.z=-.45;scene.add(shoot);
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w=0,h=0,mx=0,my=0,sx=0,sy=0;
+  addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+  return function frame(now){
+    raf=requestAnimationFrame(frame);
+    const cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;
+    if(cw!==w||ch!==h||gl.owner!==scene){gl.owner=scene;w=cw;h=ch;gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.setSize(cw,ch,false);cam.aspect=cw/ch;cam.updateProjectionMatrix()}
+    const t=still?0:now/1000,rest=document.body.classList.contains("brk");
+    U.t.value=t;U.boost.value+=((rest?1.35:1)-U.boost.value)*.03;
+    glow.intensity=.5+.25*Math.sin(t*.35);glow.color.setHSL(.42+.08*Math.sin(t*.11),1,.6);
+    if(!still){sx+=(mx-sx)*.03;sy+=(my-sy)*.03;
+      const a=fg.attributes.position;for(let i=0;i<a.count;i++){a.setY(i,a.getY(i)<0?18:a.getY(i)-.018);a.setX(i,a.getX(i)+Math.sin(t+i)*.003)}a.needsUpdate=true}
+    cam.position.set(sx*3+(still?0:Math.sin(t/16)*1.3),6-sy*1.2,14);cam.lookAt(0,4.6,-10);
+    const q=(t%9)/1.2;shoot.material.opacity=!still&&q<1?Math.sin(q*Math.PI):0;shoot.position.set(-28+q*30,38-q*14,-90);
+    gl.render(scene,cam);
+  };
+}
+function buildLake(P){
+  const cv=document.querySelector("#lake"),gl=lakeGl=lakeGl||new R.WebGLRenderer({canvas:cv,antialias:true});
   const scene=new R.Scene(),cam=new R.PerspectiveCamera(60,1,.1,200);
-  scene.background=new R.Color(0x8fd8e0);scene.fog=new R.Fog(0x8fd8e0,30,85);
+  const base=P.sky||0x8fd8e0,cols=P.cols||[0xf4fbff,0x66788c,0x2f6b55,0x8fae6a];
+  scene.background=new R.Color(base);scene.fog=new R.Fog(base,30,85);
+  let dome,flakes;
+  if(P.top){
+    const g=new R.SphereGeometry(140,32,48),p=g.attributes.position,a=[],low=new R.Color(base),high=new R.Color(P.top),k=new R.Color();
+    for(let i=0;i<p.count;i++){k.copy(low).lerp(high,Math.max(0,Math.min(1,(p.getY(i)-8)/50)));a.push(k.r,k.g,k.b)}
+    g.setAttribute("color",new R.Float32BufferAttribute(a,3));
+    dome=new R.Mesh(g,new R.MeshBasicMaterial({vertexColors:true,side:R.BackSide,fog:false}));scene.add(dome);
+    const orb=new R.Mesh(new R.CircleGeometry(2.6,40),new R.MeshBasicMaterial({color:P.sun,fog:false}));
+    orb.position.set(-12,22,-70);scene.add(orb);
+  }
+  const cloud=(n,f,size)=>{const a=[];for(let i=0;i<n;i++)a.push(...f());const g=new R.BufferGeometry();g.setAttribute("position",new R.Float32BufferAttribute(a,3));const m=new R.Points(g,new R.PointsMaterial({color:0xffffff,size,fog:false,transparent:true,opacity:.85}));scene.add(m);return m};
+  if(P.stars)cloud(350,()=>[(Math.random()-.5)*130,9+Math.random()*30,-68],.22);
+  if(P.flakes)flakes=cloud(450,()=>[(Math.random()-.5)*40,Math.random()*18,10-Math.random()*40],.09);
   const hemi=new R.HemisphereLight(0xe8fbff,0x2c4a46,.8),sun=new R.DirectionalLight(0xfff2d0,.75);
   sun.position.set(-6,7,4);scene.add(hemi,sun);
   const height=(x,z)=>{
@@ -898,20 +1067,20 @@ function buildLake(){
   for(let i=0;i<pos.count;i++)pos.setY(i,height(pos.getX(i),pos.getZ(i)));
   for(let i=0;i<pos.count;i+=3){
     const y=(pos.getY(i)+pos.getY(i+1)+pos.getY(i+2))/3;
-    c.set(y>6?0xf4fbff:y>3.4?0x66788c:y>.5?0x2f6b55:0x8fae6a);
+    c.set(cols[y>(P.snow||6)?0:y>(P.snow?2.2:3.4)?1:y>.5?2:3]);
     for(let j=0;j<3;j++)col.push(c.r,c.g,c.b);
   }
   geo.setAttribute("color",new R.Float32BufferAttribute(col,3));geo.computeVertexNormals();
   const rock=new R.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,side:R.DoubleSide});
   const land=new R.Mesh(geo,rock),mirror=new R.Mesh(geo,rock);mirror.scale.y=-1;scene.add(land,mirror);
-  const water=new R.Mesh(new R.PlaneGeometry(130,80),new R.MeshBasicMaterial({color:0x2a93a6,transparent:true,opacity:.68,depthWrite:false}));
+  const water=new R.Mesh(new R.PlaneGeometry(130,80),new R.MeshBasicMaterial({color:P.water||0x2a93a6,transparent:true,opacity:.68,depthWrite:false}));
   water.rotation.x=-Math.PI/2;water.position.z=-25;scene.add(water);
   const spots=[];
   for(let i=0;i<4000&&spots.length<260;i++){
     const x=(Math.random()-.5)*60,z=8-Math.random()*50,y=height(x,z);
     if(y>.1&&y<2.6)spots.push([x,y,z]);
   }
-  const pines=new R.InstancedMesh(new R.ConeGeometry(.35,1.3,6),new R.MeshStandardMaterial({color:0x1f5443,flatShading:true}),spots.length),o=new R.Object3D();
+  const pines=new R.InstancedMesh(new R.ConeGeometry(.35,1.3,6),new R.MeshStandardMaterial({color:P.pine||0x1f5443,flatShading:true}),spots.length),o=new R.Object3D();
   spots.forEach(([x,y,z],i)=>{o.position.set(x,y+.55,z);o.scale.setScalar(.6+Math.random()*.8);o.updateMatrix();pines.setMatrixAt(i,o.matrix)});
   scene.add(pines);
   const ripples=[...Array(40)].map((_,i)=>{
@@ -922,20 +1091,22 @@ function buildLake(){
     const g=new R.PlaneGeometry(90,5,90,1),m=new R.Mesh(g,new R.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,side:R.DoubleSide,blending:R.AdditiveBlending,fog:false}));
     m.position.set(i*4-4,15+i*3,-60);scene.add(m);return m;
   });
-  const still=matchMedia("(prefers-reduced-motion: reduce)").matches,day=new R.Color(0x8fd8e0),night=new R.Color(0x06142b);
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches,day=new R.Color(base),night=new R.Color(0x06142b);
   let w=0,h=0,n=0;
   return function frame(now){
     raf=requestAnimationFrame(frame);
     const cw=cv.clientWidth,ch=cv.clientHeight;if(!cw||!ch)return;
-    if(cw!==w||ch!==h){w=cw;h=ch;gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.setSize(cw,ch,false);cam.aspect=cw/ch;cam.updateProjectionMatrix()}
+    if(cw!==w||ch!==h||gl.owner!==scene){gl.owner=scene;w=cw;h=ch;gl.setPixelRatio(Math.min(2,devicePixelRatio));gl.setSize(cw,ch,false);cam.aspect=cw/ch;cam.updateProjectionMatrix()}
     const t=still?0:now/1000,rest=document.body.classList.contains("brk");
     n+=((rest?1:0)-n)*.03;
-    scene.background.copy(day).lerp(night,n);scene.fog.color.copy(scene.background);
+    scene.background.copy(day).lerp(night,n);
+    if(dome)dome.material.color.setRGB(1-.75*n,1-.7*n,1-.5*n);
+    if(flakes){const p=flakes.geometry.attributes.position;if(!still)for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)<0?18:p.getY(i)-.025);p.needsUpdate=true}scene.fog.color.copy(scene.background);
     hemi.intensity=.8-.45*n;sun.intensity=.75-.55*n;
     cam.position.set(still?0:Math.sin(t/14)*1.2,6,14);cam.lookAt(0,4,-10);
     ripples.forEach((m,i)=>m.material.opacity=(.25+.25*Math.sin(t*1.5+i))*(1-.6*n));
     aurora.forEach((m,i)=>{
-      m.material.opacity=.3*n;
+      m.material.opacity=Math.max(P.aur||0,.3*n);
       const p=m.geometry.attributes.position;
       for(let k=0;k<p.count;k++)p.setY(k,(k<p.count/2?2.5:-2.5)+Math.sin(p.getX(k)*.12+t*.4+i*2)*2);
       p.needsUpdate=true;
