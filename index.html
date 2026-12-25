@@ -101,6 +101,9 @@ body.t-foco #time{text-shadow:0 0 12px #000}
 #zinfo .row{margin:0!important}#zinfo button{padding:6px 14px}#ztotal{margin:0}
 #ztypes{flex-basis:100%;gap:5px;font-size:.74rem}#ztypes span{padding:2px 9px;border-width:1px}
 @media(max-aspect-ratio:1/1){#ztypes{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}#ztypes span{flex:none}}
+#stats .sec{border:1px solid var(--track);border-radius:14px;margin-bottom:8px;padding:0 12px}
+#stats .sec summary{cursor:pointer;padding:12px 0;font-weight:500;text-align:left}
+#stats .sec[open]{padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -139,20 +142,26 @@ body.t-foco #time{text-shadow:0 0 12px #000}
 <div class="row"><button id="yes">Permitir</button><button id="no">Sin sonido</button></div>
 </dialog>
 <dialog id="stats">
+<details name="menu" class="sec" open><summary>📊 Pomodoros</summary>
 <div id="today"></div>
-<div class="row" style="margin-top:10px"><button id="wipe">Reiniciar todos los datos</button></div>
 <h2 id="wt"></h2><div id="week"></div>
 <h2 id="mt"></h2><div id="month"></div>
-<h2>Fondo</h2>
+</details>
+<details name="menu" class="sec"><summary>🏔️ Fondos</summary>
 <div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="alpes">Alpenia 5120</button><button data-bg="glaciar">Glacira 8046</button><button data-bg="boreal">Borelia 3390</button><button data-bg="aurora">Aurorion 1111</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button></div>
-<h2>Sonido y avisos</h2>
+</details>
+<details name="menu" class="sec"><summary>🔔 Sonido y avisos</summary>
 <div class="row"><button id="sound"></button><button id="test">Probar</button><button id="notif">Activar notificaciones</button></div>
 <label>Volumen <input type="range" id="vol" min="0" max="100" style="width:180px;vertical-align:middle"></label>
-<h2>Conectar dispositivos</h2>
+</details>
+<details name="menu" class="sec"><summary>📱 Conectar dispositivos</summary>
 <form class="row" id="pair"><input id="code" placeholder="Código" maxlength="30" autocomplete="off" aria-label="Código"><button>Conectar</button></form>
 <div id="status">Poné el mismo código en los dos dispositivos.</div>
-<h2>Registro</h2>
-<div class="row" style="margin-top:16px"><button id="down">Descargar JSON</button><button id="up">Cargar JSON</button><button id="close" autofocus>Cerrar</button></div>
+</details>
+<details name="menu" class="sec"><summary>💾 Mis datos</summary>
+<div class="row"><button id="down">Descargar JSON</button><button id="up">Cargar JSON</button><button id="wipe">Reiniciar todos los datos</button></div>
+</details>
+<div class="row" style="margin-top:12px"><button id="close" autofocus>Cerrar</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <p id="msg" role="status"></p>
 </dialog>
