@@ -158,6 +158,7 @@ body>#mini{position:fixed;top:calc(3px + env(safe-area-inset-top,0px));left:8px;
 </details>
 <details name="menu" class="sec"><summary>📱 Conectar dispositivos</summary>
 <form class="row" id="pair"><input id="code" placeholder="Código" maxlength="30" autocomplete="off" aria-label="Código"><button>Conectar</button></form>
+<div class="row" style="margin:8px 0"><button type="button" id="backup">Conexión de respaldo</button></div>
 <div id="status">Poné el mismo código en los dos dispositivos.</div>
 </details>
 <details name="menu" class="sec"><summary>💾 Mis datos</summary>
@@ -870,6 +871,7 @@ function show(){
 ["pointermove","pointerdown","keydown"].forEach(e=>document.addEventListener(e,show));show();
 function retry(){clearTimeout(timer);status("Reconectando…");timer=setTimeout(connect,2000+Math.random()*2000)}
 function connect(){
+  if(mq){mq.end(true);mq=null}
   clearTimeout(timer);if(peer)peer.destroy();conns=[];
   if(!window.Peer){status("No cargó PeerJS. Revisá internet y recargá.");return}
   const id="pomo-arq7x-"+code,p=peer=new Peer(id);host=true;
@@ -886,6 +888,37 @@ function connect(){
     if(e.type==="unavailable-id")join(id);else retry();
   });
 }
+// respaldo: los mensajes pasan por un servidor MQTT público en vez de ir directo
+let mq=null;
+function backup(){
+  code=$("#code").value.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+  if(!code){status("Escribí primero un código.");return}
+  if(!window.mqtt){
+    status("Cargando respaldo…");
+    const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
+    sc.onload=backup;sc.onerror=()=>status("No cargó el respaldo. Revisá internet.");document.head.appendChild(sc);return;
+  }
+  clearTimeout(timer);const old=peer;peer=null;if(old)old.destroy();
+  if(mq)mq.end(true);conns=[];
+  host=matchMedia("(pointer:fine)").matches;
+  const base="pomo-arq7x/"+code+"/",m=mq=mqtt.connect("wss://broker.emqx.io:8084/mqtt");
+  const v={open:true,send:x=>m.publish(base+(host?"g":"h"),JSON.stringify(x))};
+  const hello=()=>{v.send({t:"hello"});v.send({t:"log",log:S.log||{},wipe:S.wipe||0})};
+  status("Conectando por respaldo…");
+  m.on("connect",()=>m.subscribe(base+(host?"h":"g"),()=>{
+    if(host){v.send({t:"ready"});status("Respaldo listo. Tocá el mismo botón en el teléfono.")}
+    else{conns=[v];hello();status("Respaldo listo. Esperando a la compu…")}
+  }));
+  m.on("message",(_,data)=>{
+    let x;try{x=JSON.parse(data)}catch(e){return}
+    if(host&&x.t==="hello"){conns=[v];v.send(packet());if(window.bgHello)window.bgHello(v);announce();status("Conectado por respaldo.");return}
+    if(!host&&x.t==="ready"){hello();return}
+    if(hear(x,v))return;
+    if(host)act(x);else{apply(x);status("Conectado por respaldo.")}
+  });
+  m.on("error",()=>status("Falló el respaldo, reintentando…"));
+}
+$("#backup").onclick=backup;
 function join(id){
   peer.destroy();host=false;const p=peer=new Peer();
   p.on("open",()=>{
