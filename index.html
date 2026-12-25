@@ -105,6 +105,9 @@ body.t-foco #time{text-shadow:0 0 12px #000}
 #stats .sec summary{cursor:pointer;padding:12px 0;font-weight:500;text-align:left}
 #stats .sec[open]{padding-bottom:12px}
 body>#mini{position:fixed;top:calc(3px + env(safe-area-inset-top,0px));left:8px;z-index:3;font-size:.7rem;font-variant-numeric:tabular-nums;color:#fff;opacity:.6!important;text-shadow:0 1px 3px #000;pointer-events:none}
+#song{cursor:pointer}
+body>#songlist{width:min(92vw,380px);max-height:80vh;overflow:auto;border:1px solid var(--track);border-radius:18px;background:#1c1836;color:var(--fg);padding:12px}
+#songlist button{display:block;width:100%;margin:4px 0;text-align:left}#songlist button[aria-pressed="true"]{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -139,6 +142,7 @@ body>#mini{position:fixed;top:calc(3px + env(safe-area-inset-top,0px));left:8px;
 <button id="mprev" aria-label="Anterior" hidden>⏮&#xFE0E;</button><button id="mplay" aria-label="Reproducir o pausar" hidden></button><button id="mnext" aria-label="Siguiente" hidden>⏭&#xFE0E;</button>
 <input type="file" id="songs" accept="audio/*" multiple hidden>
 </div>
+<dialog id="songlist"><div></div><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="hello">
 <p>¿Activamos las campanadas y las notificaciones?</p>
 <div class="row"><button id="yes">Permitir</button><button id="no">Sin sonido</button></div>
@@ -659,7 +663,25 @@ function hear(m,from){
 }
 track.onplay=track.onpause=announce;track.onended=()=>playAt(pos+1);
 $("#pick").onclick=()=>$("#songs").click();
-$("#songs").onchange=e=>{const f=[...e.target.files];if(f.length){list=f;playAt(0)}};
+$("#songs").onchange=e=>{
+  const path=f=>f.webkitRelativePath||f.name;
+  const f=[...e.target.files].filter(x=>x.type.startsWith("audio/")||/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(x.name))
+    .sort((a,b)=>path(a).localeCompare(path(b),"es",{numeric:true}));
+  e.target.value="";
+  if(!f.length){status("No encontré música ahí.");return}
+  list=f;playAt(0);if(f.length>1)showList();
+};
+function showList(){
+  if(!list.length)return;
+  const d=$("#songlist"),box=d.firstElementChild;box.textContent="";
+  list.forEach((f,i)=>{
+    const b=document.createElement("button");b.textContent=f.name.replace(/\.[^.]+$/,"");
+    b.setAttribute("aria-pressed",i===pos);b.onclick=()=>{d.close();playAt(i)};box.appendChild(b);
+  });
+  if(!d.open)d.showModal();
+}
+$("#song").onclick=showList;
+if(matchMedia("(pointer:fine)").matches){$("#songs").webkitdirectory=true;$("#pick").title="Elegir carpeta de música"}
 $("#mprev").onclick=()=>music("prev");$("#mplay").onclick=()=>music("play");$("#mnext").onclick=()=>music("next");
 function act(m){
   if(!host){const c=conns[0];if(c&&c.open)c.send(m);else status("Reconectando, probá de nuevo en unos segundos.");return}
