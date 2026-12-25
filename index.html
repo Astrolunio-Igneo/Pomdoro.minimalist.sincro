@@ -455,11 +455,11 @@ $("#no").onclick=()=>{snd.on=false;drawSound();$("#hello").close()};
 const showHello=snd.on;drawSound();if(showHello)$("#hello").showModal();
 const TYPES=[
   {name:"Roble",at:1,c:"#4f9d4a",shape:"round"},{name:"Pino",at:4,c:"#2f7358",shape:"pine"},
-  {name:"Cerezo",at:10,c:"#f2a7bd",shape:"round"},{name:"Sauce",at:20,c:"#9cbf5a",shape:"willow"},
-  {name:"Arce rojo",at:35,c:"#cf4f36",shape:"round"},{name:"Bonsái",at:50,c:"#3d8a4f",shape:"bonsai"},
-  {name:"Árbol dorado",at:100,c:"#e8b73a",shape:"round"}];
-const RARE=[{name:"Bambú de jade",at:40,c:"#52c27a"},{name:"Loto lunar",at:50,c:"#ff8fc7"},
-  {name:"Cactus del desierto",at:75,c:"#ff9f43"},{name:"Árbol de cristal",at:100,c:"#6fe3ff"}];
+  {name:"Cerezo",at:12,c:"#f2a7bd",shape:"round"},{name:"Sauce",at:28,c:"#9cbf5a",shape:"willow"},
+  {name:"Arce rojo",at:56,c:"#cf4f36",shape:"round"},{name:"Bonsái",at:84,c:"#3d8a4f",shape:"bonsai"},
+  {name:"Árbol dorado",at:200,c:"#e8b73a",shape:"round"}];
+const RARE=[{name:"Bambú de jade",at:112,c:"#52c27a"},{name:"Loto lunar",at:140,c:"#ff8fc7"},
+  {name:"Cactus del desierto",at:168,c:"#ff9f43"},{name:"Árbol de cristal",at:240,c:"#6fe3ff"}];
 let zfx=[];
 function glow(m,c,k){if(m.material.emissive){m.material.emissive.set(c);m.material.emissiveIntensity=k}return m}
 function rarePlant(i,g,c){
