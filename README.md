@@ -1,4 +1,7 @@
 # Pomodoro sincronizado
+## Vista previa
+
+![Funcionamiento de Pomodoro sincronizado](IMG-20261225-WA0032.jpg)
 
 Un temporizador Pomodoro visual, adaptable a computadora y celular, con registro de sesiones, jardín de progreso y sincronización entre dispositivos.
 
