@@ -190,7 +190,11 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <h2 id="wt"></h2><div id="week"></div>
 <h2 id="mt"></h2><div id="month"></div>
 </details>
-<div class="row" style="margin:8px 0"><button type="button" id="light">⚡ Modo light</button></div>
+<div class="row" style="margin:8px 0"><button type="button" id="light">⚡ Modo light</button><button type="button" id="pixel">🕹️ Modo pixel art</button><button type="button" id="deluxe">✨ Modo deluxe</button></div>
+<details name="menu" class="sec"><summary>🧘 Espacio consciente</summary>
+<p>Un rato para respirar, bajar un cambio y volver con calma.</p>
+<div class="row"><button type="button" id="mindgo">Entrar 🌙</button></div>
+</details>
 <details name="menu" class="sec"><summary>🛟 Recuperación de pomodoros</summary>
 <p>¿Cuántos pomodoros llevás en esta sesión?</p>
 <div class="row"><input id="recn" type="number" min="0" max="48" inputmode="numeric" aria-label="Pomodoros de la sesión"><button type="button" id="recgo">Recuperar</button></div>
@@ -221,21 +225,27 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <script>
 // modo light: menos resolución, sin animaciones y menos cuadros por segundo. Se cambia sin recargar.
 (()=>{try{window.LIGHT=localStorage.getItem("light")==="1"}catch(e){window.LIGHT=false}
+try{window.PIXEL=localStorage.getItem("pixel")==="1"}catch(e){window.PIXEL=false}
 const st=document.createElement("style");
 st.textContent="*,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important;text-shadow:none!important;box-shadow:none!important}";
-document.head.appendChild(st);st.disabled=!window.LIGHT;
+document.head.appendChild(st);st.disabled=!window.LIGHT&&!window.PIXEL;
+const px=document.createElement("style");
+px.textContent="canvas{image-rendering:pixelated}body,body *{font-family:'Pixelify Sans',monospace!important}button:not(#dial),input,dialog{border-radius:0!important}svg{shape-rendering:crispEdges}";
+document.head.appendChild(px);px.disabled=!window.PIXEL;
+const font=document.createElement("link");font.rel="stylesheet";font.href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap";document.head.appendChild(font);
 const raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window),jobs=new Map();let n=0;
 window.requestAnimationFrame=cb=>{const id=++n,j={};jobs.set(id,j);
   const go=()=>{j.r=raf(t=>{jobs.delete(id);cb(t)})};
-  if(window.LIGHT)j.t=setTimeout(go,66);else go();return id};
+  if(window.LIGHT||window.PIXEL)j.t=setTimeout(go,window.PIXEL?100:66);else go();return id};
 window.cancelAnimationFrame=id=>{const j=jobs.get(id);if(!j)return;clearTimeout(j.t);if(j.r)caf(j.r);jobs.delete(id)};
 const redo=[];
-window.setLight=on=>{window.LIGHT=!!on;try{localStorage.setItem("light",on?"1":"0")}catch(e){}st.disabled=!on;redo.forEach(f=>f())};
+window.setLight=on=>{window.LIGHT=!!on;try{localStorage.setItem("light",on?"1":"0")}catch(e){}st.disabled=!on&&!window.PIXEL;redo.forEach(f=>f())};
+window.setPixel=on=>{window.PIXEL=!!on;try{localStorage.setItem("pixel",on?"1":"0")}catch(e){}px.disabled=!on;st.disabled=!on&&!window.LIGHT;redo.forEach(f=>f())};
 if(!window.THREE)return;
 const W=THREE.WebGLRenderer;
 THREE.WebGLRenderer=function(o){
-  const r=new W(window.LIGHT?{...o,antialias:false}:o),ratio=r.setPixelRatio.bind(r);let asked=1;
-  const apply=()=>ratio(window.LIGHT?.75:asked);
+  const r=new W(window.LIGHT||window.PIXEL?{...o,antialias:false}:o),ratio=r.setPixelRatio.bind(r);let asked=1;
+  const apply=()=>ratio(window.PIXEL?.25:window.LIGHT?.75:asked);
   r.setPixelRatio=v=>{asked=v;apply()};apply();redo.push(apply);return r;
 };
 })();
@@ -779,6 +789,8 @@ function hear(m,from){
   if(m.t==="bg"){if(window.bgSync)window.bgSync(m,from);return true}
   if(m.t==="dial"){if(window.dialSync)window.dialSync(m,from);return true}
   if(m.t==="light"){if(!isComp()){setLight(m.on);drawLight()}return true}
+  if(m.t==="pixel"){if(!isComp()){setPixel(m.on);drawPixel()}return true}
+  if(m.t==="deluxe"){if(!matchMedia("(pointer:fine)").matches&&window.setDeluxe)setDeluxe(m.on);return true}
   if(m.t==="music"){music(m.cmd,from);return true}
   if(m.t==="now"){
     if(!list.length){now={t:"now",title:String(m.title).slice(0,120),playing:!!m.playing};drawPlayer();links().forEach(c=>{if(c!==from)c.send(now)})}
@@ -842,8 +854,11 @@ $("#up").onclick=()=>$("#file").click();
 const isComp=()=>matchMedia("(pointer:fine)").matches;
 function drawLight(){$("#light").textContent="⚡ Modo light: "+(window.LIGHT?"activado":"apagado");$("#light").setAttribute("aria-pressed",!!window.LIGHT)}
 drawLight();
+function drawPixel(){$("#pixel").textContent="🕹️ Modo pixel art: "+(window.PIXEL?"activado":"apagado");$("#pixel").setAttribute("aria-pressed",!!window.PIXEL)}
+drawPixel();
+$("#pixel").onclick=()=>{setPixel(!window.PIXEL);drawPixel();if(isComp())links().forEach(c=>c.send({t:"pixel",on:window.PIXEL}))};
 $("#light").onclick=()=>{setLight(!window.LIGHT);drawLight();if(isComp())links().forEach(c=>c.send({t:"light",on:window.LIGHT}))};
-window.lightHello=c=>{if(isComp()&&window.LIGHT)c.send({t:"light",on:true})};
+window.lightHello=c=>{if(!isComp())return;c.send({t:"light",on:!!window.LIGHT});c.send({t:"pixel",on:!!window.PIXEL})};
 $("#recgo").onclick=()=>{
   const v=$("#recn").value,n=Math.round(+v);
   if(v===""||!(n>=0&&n<=48)){$("#msg").textContent="Poné un número entre 0 y 48.";return}
@@ -1485,6 +1500,102 @@ addEventListener("pointerdown",e=>{
   document.querySelectorAll("body>details[open]").forEach(x=>{if(!x.contains(e.target))x.open=false});
 },true);
 addEventListener("click",e=>{if(from&&e.target===from&&outside(from,e))from.close();from=null});
+})();
+</script>
+<style>
+#mind{border:0;border-radius:26px;padding:20px;width:min(92vw,420px);background:linear-gradient(#1d2b4a,#2b4a55);color:#eef7f4;text-align:center}
+#mind::backdrop{background:#000a}
+#mind button{margin:4px;padding:10px 14px;border-radius:20px;border:1px solid #ffffff44;background:#ffffff14;color:inherit;font:inherit}
+#mind button[aria-pressed=true]{background:#a8e6cf;color:#143}
+#mball{width:130px;height:130px;margin:28px auto;border-radius:50%!important;background:radial-gradient(#d9fff0,#5fb8a5)}
+#mtext{min-height:4.5em;font-size:1.15rem}
+html.deluxe body,html.deluxe body *{font-family:Nunito,system-ui,sans-serif!important;font-weight:800}
+html.deluxe{--acc:#58cc02;--fg:#fff}
+html.deluxe #dial{filter:drop-shadow(0 6px 0 #0005)}
+html.deluxe button:not(#dial){border-radius:16px!important;border:2px solid #37464f!important;border-bottom-width:6px!important;background:#131f24!important;color:#fff!important}
+html.deluxe button:not(#dial):active{transform:translateY(3px);border-bottom-width:3px!important}
+html.deluxe button[aria-pressed=true]{border-color:#1899d6!important;color:#49c0f8!important;background:#17303d!important}
+html.deluxe #go,html.deluxe #recgo,html.deluxe #mstart{background:#58cc02!important;border-color:#58a700!important;color:#fff!important;text-transform:uppercase;letter-spacing:.05em}
+html.deluxe dialog{background:#131f24!important;color:#fff;border:2px solid #37464f!important;border-radius:24px!important}
+</style>
+<style>
+#mind#mind{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0!important;border-radius:0!important;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 30px;color:#eef7f4!important;
+background:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 80% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 65% 30%,#fff9,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),radial-gradient(1px 1px at 92% 45%,#fff8,transparent),radial-gradient(ellipse at 50% 110%,#3f7f78,transparent 60%),linear-gradient(#0b1026,#1e2a52 60%,#27485a)!important}
+#mind[open]{animation:mfade 1.2s ease}
+@keyframes mfade{from{opacity:0}}
+#mind h2{font-weight:400;letter-spacing:.06em}
+#mind #mball{box-shadow:0 0 0 18px #a8e6cf1f,0 0 0 38px #a8e6cf12,0 0 70px 30px #5fb8a555!important;margin:56px auto 50px}
+#mind #mbar{width:min(260px,70%);height:4px;margin:auto;background:#ffffff1f}
+#mind #mbar i{display:block;width:0;height:100%;background:#a8e6cf}
+#mind #mtext{max-width:28ch;margin:18px auto;line-height:1.5}
+#mind #mstart{min-width:180px;padding:14px}
+</style>
+<dialog id="mind" aria-label="Espacio consciente">
+<h2>🧘 Espacio consciente</h2>
+<div id="mwhen"></div><div id="mlist"></div>
+<div id="mball"></div>
+<div id="mbar"><i></i></div>
+<p id="mtext" role="status">Elegí un ejercicio y respirá tranquilo.</p>
+<label><input type="checkbox" id="mson" checked> Sonido suave</label><br>
+<button id="mstart">Comenzar</button><button id="mclose">Cerrar</button>
+<p><small>Respirá sin forzar. Si te mareás, pará y respirá normal. No lo hagas manejando ni en el agua.</small></p>
+</dialog>
+<script>
+(()=>{
+const q=s=>document.querySelector(s);
+const B=(a,b,c,d)=>[["Inhalá",a,1.45],["Sostené",b,1.45],["Exhalá",c,.75],["Sostené",d,.75]].filter(x=>x[1]);
+const G=(sec,...t)=>t.map(x=>[x,sec,null]);
+const M={
+"Antes de estudiar":{"Respiración cuadrada · 3 min":[B(4,4,4,4),180],
+ "Mi intención · 2 min":[G(30,"Sentate cómodo y aflojá los hombros.","Notá el aire entrando y saliendo, sin cambiarlo.","Elegí una sola tarea para este pomodoro.","Imaginate empezando con calma. Un paso a la vez."),120]},
+"En el descanso":{"Exhalación larga · 2 min":[B(4,0,6,0),120],
+ "Soltar el cuerpo · 3 min":[G(36,"Alejate de la pantalla y mirá algo lejano.","Girá los hombros despacio hacia atrás.","Estirá los brazos hacia arriba.","Aflojá la mandíbula y la frente.","Tomá un poco de agua y volvé sin apuro."),180]},
+"Después de estudiar":{"Respiración 4-7-8 · 4 ciclos":[B(4,7,8,0),76],
+ "Cierre tranquilo · 3 min":[G(45,"Cerrá los libros. Por ahora ya está.","Recordá una cosa que hayas aprendido hoy.","Reconocé el esfuerzo que hiciste, haya salido como haya salido.","Soltá lo pendiente: mañana tiene su lugar."),180]}};
+let when,name,timer=0,ac;
+const ball=(s,d)=>{const e=q("#mball").style;e.setProperty("transition",`transform ${d}s ease-in-out`,"important");e.transform=`scale(${s})`};
+const chime=()=>{if(!q("#mson").checked)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=432;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+1.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)}catch(e){}};
+let pad;
+const amb=on=>{try{
+  if(pad){const [g,os]=pad,t=ac.currentTime;g.gain.setTargetAtTime(0,t,.4);os.forEach(o=>o.stop(t+2));pad=null}
+  if(!on||!q("#mson").checked)return;
+  ac=ac||new AudioContext();ac.resume();const g=ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(.025,ac.currentTime,1.5);g.connect(ac.destination);
+  pad=[g,[174,174.6,261].map(f=>{const o=ac.createOscillator();o.frequency.value=f;o.connect(g);o.start();return o})];
+}catch(e){}};
+q("#mson").onchange=()=>amb(!!timer);
+const bar=v=>q("#mbar i").style.width=v+"%";
+const stop=msg=>{amb(false);bar(0);clearInterval(timer);timer=0;q("#mstart").textContent="Comenzar";ball(1,.5);q("#mtext").textContent=msg||"Elegí un ejercicio y respirá tranquilo."};
+function draw(){
+  const mk=(box,keys,sel,fn)=>{q(box).textContent="";keys.forEach(k=>{const b=document.createElement("button");b.textContent=k;b.setAttribute("aria-pressed",k===sel);b.onclick=()=>{fn(k);stop();draw()};q(box).appendChild(b)})};
+  mk("#mwhen",Object.keys(M),when,k=>{when=k;name=Object.keys(M[k])[0]});
+  mk("#mlist",Object.keys(M[when]),name,k=>name=k);
+}
+q("#mstart").onclick=()=>{
+  if(timer)return stop();
+  const [steps,total]=M[when][name],end=Date.now()+total*1000;let i=0,next=0,cur;
+  const tick=()=>{const now=Date.now();bar(Math.min(100,100-(end-now)/total/10));
+    if(now>=end){chime();return stop("Listo. Muy bien 🌿")}
+    if(now>=next){cur=steps[i++%steps.length];next=now+cur[1]*1000;chime();
+      if(cur[2]!==null)ball(cur[2],cur[0]==="Sostené"?0:cur[1]);else ball(i%2?1.25:.9,cur[1])}
+    q("#mtext").textContent=cur[0]+(cur[2]!==null?" · "+Math.ceil((next-now)/1000):"")};
+  q("#mstart").textContent="Detener";tick();timer=setInterval(tick,250);amb(true);
+};
+q("#mclose").onclick=()=>q("#mind").close();
+q("#mind").onclose=()=>stop();
+q("#mindgo").onclick=()=>{q("#stats").close();when=typeof S!=="undefined"&&S.mode!=="work"?"En el descanso":"Antes de estudiar";name=Object.keys(M[when])[0];draw();q("#mind").showModal()};
+
+const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap";document.head.appendChild(f);
+const comp=()=>matchMedia("(pointer:fine)").matches,root=document.documentElement;
+window.setDeluxe=on=>{
+  if(on&&window.PIXEL){setPixel(false);q("#pixel").textContent="🕹️ Modo pixel art: apagado"}
+  root.classList.toggle("deluxe",!!on);try{localStorage.setItem("deluxe",on?"1":"0")}catch(e){}
+  q("#deluxe").textContent="✨ Modo deluxe: "+(on?"activado":"apagado");q("#deluxe").setAttribute("aria-pressed",!!on) };
+let on=false;try{on=localStorage.getItem("deluxe")==="1"}catch(e){}
+setDeluxe(on&&!window.PIXEL);
+const send=()=>links().forEach(c=>c.send({t:"deluxe",on:root.classList.contains("deluxe")}));
+q("#deluxe").onclick=()=>{setDeluxe(!root.classList.contains("deluxe"));if(comp())send()};
+q("#pixel").addEventListener("click",()=>{if(window.PIXEL){setDeluxe(false);if(comp())send()}});
+const h=window.lightHello;window.lightHello=c=>{if(h)h(c);if(comp())c.send({t:"deluxe",on:root.classList.contains("deluxe")})};
 })();
 </script>
 </body>
