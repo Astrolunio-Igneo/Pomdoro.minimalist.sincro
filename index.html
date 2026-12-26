@@ -200,10 +200,12 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <div class="row"><input id="recn" type="number" min="0" max="48" inputmode="numeric" aria-label="Pomodoros de la sesión"><button type="button" id="recgo">Recuperar</button></div>
 </details>
 <details name="menu" class="sec"><summary>🏔️ Fondos</summary>
-<div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="alpes">Alpenia 5120</button><button data-bg="glaciar">Glacira 8046</button><button data-bg="boreal">Borelia 3390</button><button data-bg="aurora">Aurorion 1111</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button></div>
+<div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="alpes">Alpenia 5120</button><button data-bg="glaciar">Glacira 8046</button><button data-bg="boreal">Borelia 3390</button><button data-bg="aurora">Aurorion 1111</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button><button data-bg="canal">Koinawa 2626</button><button data-bg="costa">Shiokaze 5050</button></div>
 </details>
 <details name="menu" class="sec"><summary>⏱️ Estilo del temporizador</summary>
 <div class="row" id="dials"><button type="button" data-dial="circulo">Círculo</button><button type="button" data-dial="linea">Línea</button><button type="button" data-dial="bloques">Bloques</button><button type="button" data-dial="numeros">Solo números</button><button type="button" data-dial="llenado">Ánfora en la isla</button></div>
+<p>Color</p>
+<div class="row" id="tcolors"><button type="button" data-c="">Original</button><button type="button" data-c="#9dbfaf"><span style="color:#9dbfaf">●</span> Salvia</button><button type="button" data-c="#9bb8d3"><span style="color:#9bb8d3">●</span> Niebla</button><button type="button" data-c="#b8add6"><span style="color:#b8add6">●</span> Lavanda</button><button type="button" data-c="#d8c3a0"><span style="color:#d8c3a0">●</span> Arena</button><button type="button" data-c="#d9a9a9"><span style="color:#d9a9a9">●</span> Rosa</button><button type="button" data-c="#e8e6e0"><span style="color:#e8e6e0">●</span> Perla</button></div>
 </details>
 <details name="menu" class="sec"><summary>🔔 Sonido y avisos</summary>
 <div class="row"><button id="sound"></button><button id="test">Probar</button><button id="notif">Activar notificaciones</button></div>
@@ -791,6 +793,7 @@ function hear(m,from){
   if(m.t==="light"){if(!isComp()){setLight(m.on);drawLight()}return true}
   if(m.t==="pixel"){if(!isComp()){setPixel(m.on);drawPixel()}return true}
   if(m.t==="deluxe"){if(!matchMedia("(pointer:fine)").matches&&window.setDeluxe)setDeluxe(m.on);return true}
+  if(m.t==="color"){if(!matchMedia("(pointer:fine)").matches&&window.setColor)setColor(m.c);return true}
   if(m.t==="music"){music(m.cmd,from);return true}
   if(m.t==="now"){
     if(!list.length){now={t:"now",title:String(m.title).slice(0,120),playing:!!m.playing};drawPlayer();links().forEach(c=>{if(c!==from)c.send(now)})}
@@ -1214,7 +1217,7 @@ const LAKES={
 function pick(name){
   setTimeout(()=>document.body.dataset.bg=document.querySelector('#bgs [aria-pressed="true"]')?.dataset.bg||"");
   const own=["desierto","mar","cascadas","machu","castillo","selva","foco"];
-  if(!R||!["vector",...Object.keys(LAKES),...own].includes(name))name="lurxios";
+  if(name!=="canal"&&name!=="costa"&&(!R||!["vector",...Object.keys(LAKES),...own].includes(name)))name="lurxios";
   own.forEach(k=>document.body.classList.toggle("t-"+k,name===k));
   document.body.dataset.land=own.includes(name)?name:"";
   document.body.classList.toggle("vec",name==="vector");
@@ -1222,7 +1225,7 @@ function pick(name){
   btns.forEach(x=>x.setAttribute("aria-pressed",x.dataset.bg===name));
   try{localStorage.setItem("bg",name)}catch(e){}
   cancelAnimationFrame(raf);
-  if(name==="lurxios"||own.includes(name))return;
+  if(name==="lurxios"||name==="canal"||name==="costa"||own.includes(name))return;
   try{
     made[name]=made[name]||(name==="vector"?build():(LAKES[name].ultra?buildAurora():buildLake(LAKES[name])));
     raf=requestAnimationFrame(made[name]);
@@ -1510,12 +1513,12 @@ addEventListener("click",e=>{if(from&&e.target===from&&outside(from,e))from.clos
 #mball{width:130px;height:130px;margin:28px auto;border-radius:50%!important;background:radial-gradient(#d9fff0,#5fb8a5)}
 #mtext{min-height:4.5em;font-size:1.15rem}
 html.deluxe body,html.deluxe body *{font-family:Nunito,system-ui,sans-serif!important;font-weight:800}
-html.deluxe{--acc:#58cc02;--fg:#fff}
+html.deluxe{--acc:#8fbcA6;--fg:#fff}
 html.deluxe #dial{filter:drop-shadow(0 6px 0 #0005)}
 html.deluxe button:not(#dial){border-radius:16px!important;border:2px solid #37464f!important;border-bottom-width:6px!important;background:#131f24!important;color:#fff!important}
 html.deluxe button:not(#dial):active{transform:translateY(3px);border-bottom-width:3px!important}
 html.deluxe button[aria-pressed=true]{border-color:#1899d6!important;color:#49c0f8!important;background:#17303d!important}
-html.deluxe #go,html.deluxe #recgo,html.deluxe #mstart{background:#58cc02!important;border-color:#58a700!important;color:#fff!important;text-transform:uppercase;letter-spacing:.05em}
+html.deluxe #go,html.deluxe #recgo,html.deluxe #mstart{background:var(--acc)!important;border-color:#0005!important;color:#14201b!important;text-transform:uppercase;letter-spacing:.05em}
 html.deluxe dialog{background:#131f24!important;color:#fff;border:2px solid #37464f!important;border-radius:24px!important}
 </style>
 <style>
@@ -1596,6 +1599,201 @@ const send=()=>links().forEach(c=>c.send({t:"deluxe",on:root.classList.contains(
 q("#deluxe").onclick=()=>{setDeluxe(!root.classList.contains("deluxe"));if(comp())send()};
 q("#pixel").addEventListener("click",()=>{if(window.PIXEL){setDeluxe(false);if(comp())send()}});
 const h=window.lightHello;window.lightHello=c=>{if(h)h(c);if(comp())c.send({t:"deluxe",on:root.classList.contains("deluxe")})};
+})();
+</script>
+<style>
+#canal{display:none}
+body[data-bg="canal"]>#canal{display:block;position:fixed!important;inset:0;z-index:0!important;width:100%;height:100%;pointer-events:none;opacity:1!important}
+body[data-bg="canal"]>canvas#forest{display:none}
+</style>
+<canvas id="canal" aria-hidden="true"></canvas>
+<script>
+(()=>{
+const T=window.THREE,cv=document.querySelector("#canal");if(!T)return;
+let r,scene,cam,water2,clouds=[],fish=[],spark,water,raf=0,W=0,H=0,mats;
+function build(){
+  r=new T.WebGLRenderer({canvas:cv,antialias:true});scene=new T.Scene();cam=new T.PerspectiveCamera(62,1,.1,200);mats={};
+  const px=(n,paint,rx=1,ry=1)=>{const c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d");
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=paint(x,y);g.fillRect(x,y,1,1)}
+    const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t};
+  const grain=px(8,(x,y)=>["#ffffff","#e2e2e2","#f2f2f2","#cfcfcf"][(x*5+y*3+x*y)%4]);
+  const brick=px(8,(x,y)=>y===7||x===(y>3?3:7)?"#8a8a8a":(x+y*3)%5===0?"#dcdcdc":"#ffffff");
+  const ripple=(rx,ry)=>px(16,(x,y)=>(x+((y*5)%7))%8<3&&y%5===0?"#ffffff":(x*3+y*7)%13===0?"#e8f6ff":"#bcdcea",rx,ry);
+  water2=ripple(5,20);
+  const mat=(c,o=1)=>mats[c+o]=mats[c+o]||new T.MeshLambertMaterial({map:grain,color:c,transparent:o<1,opacity:o,side:T.DoubleSide,depthWrite:o===1});
+  const add=(g,c,x,y,z,p=scene,o)=>{const m=new T.Mesh(g,mat(c,o));m.position.set(x,y,z);p.add(m);return m};
+  const box=(w,h,d)=>new T.BoxGeometry(w,h,d),ball=s=>box(s*1.7,s*1.7,s*1.7),cyl=(a,b,h,n=8)=>new T.CylinderGeometry(a,b,h,n);
+  scene.add(new T.HemisphereLight(0xffffff,0x3b8f9a,.85));const sun=new T.DirectionalLight(0xfff0d0,.55);sun.position.set(-4,9,6);scene.add(sun);
+  // muros de piedra (instanciados para que sea liviano)
+  const stones=new T.InstancedMesh(box(.7,.72,1.16),new T.MeshLambertMaterial({map:brick}),280),o=new T.Object3D(),col=new T.Color();let n=0;
+  for(const s of [-1,1])for(let row=0;row<5;row++)for(let i=0;i<28;i++){
+    o.position.set(s*4.3,-2.7+row*.75,3-i*1.2-(row%2)*.5);o.updateMatrix();stones.setMatrixAt(n,o.matrix);
+    stones.setColorAt(n++,col.set(row<3?[0x3f8c6a,0x4a9a74,0x357c60][(i+row)%3]:[0xc9bfa3,0xb7ad92,0xd6ccb0][(i*7+row)%3]));}
+  scene.add(stones);
+  add(box(9,.2,36),0x6fe0e0,0,-3.1,-13).material.map=ripple(7,26);
+  for(const s of [-1,1])add(box(8,.2,36),0xcdbf9f,s*8.4,.55,-13);
+  water=add(new T.PlaneGeometry(8,34),0x1fa6d8,0,0,-15,scene,.55);water.material.map=water2;water.rotation.x=-Math.PI/2;
+  add(new T.PlaneGeometry(8,3),0x1b8fc4,0,-1.5,2.05,scene,.16);add(box(8,.05,.05),0xe8fbff,0,0,2.05);
+  add(new T.PlaneGeometry(90,60),0x2f9fe0,0,-.2,-62).rotation.x=-Math.PI/2;
+  // casas en estilo pixel art: texturas chicas sin suavizado y techo escalonado
+  const tex=(n,paint)=>{const c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d");
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=paint(x,y);g.fillRect(x,y,1,1)}
+    const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;return new T.MeshLambertMaterial({map:t})};
+  const wall=tex(16,(x,y)=>y>11?((y===12||(x+(y>13?3:0))%6===0)?"#8f8670":"#c4baa0"):(x*7+y*13)%11===0?"#e4d8bd":"#f4ecd9");
+  const roof=tex(16,(x,y)=>y%4===3?"#a9431f":(x+(y>>2)*2)%4===0?"#f3d9b8":y%4===0?"#f08a4a":"#de6c36");
+  const win=tex(8,(x,y)=>x===0||y===0||x===7||y===7||x===4||y===4?"#7a5230":x+y<6?"#9fd4ff":"#2f5f9e");
+  const door=tex(8,(x,y)=>x===6&&y===4?"#f6d23c":x%3===0?"#6b4424":"#8d5c32");
+  const block=(m,w,h,d,x,y,z)=>{const b=new T.Mesh(box(w,h,d),m);b.position.set(x,y,z);scene.add(b)};
+  [[-6.4,-4],[-6.6,-10],[-6.3,-17],[6.6,-8],[6.4,-16]].forEach(([x,z])=>{
+    block(wall,2.4,2,3,x,1.65,z);
+    for(let i=0;i<5;i++)block(roof,3.3-i*.62,.26,3.7-i*.25,x,2.78+i*.26,z);
+    const s=x<0?1:-1,f=x+s*1.22;
+    for(const dz of [-.95,.95])block(win,.06,.75,.7,f,1.85,z+dz);
+    block(door,.06,1.3,.6,f,1.3,z);
+    for(const dz of [-1.5,1.5])add(box(.14,2,.14),0xa9774a,f+s*.45,1.65,z+dz);
+  });
+  // macetas con flores
+  [[-4.7,-1,0xe8432f],[4.7,-2,0xf07ab8],[-4.7,-8,0xf6d23c],[4.7,-12,0xe8432f]].forEach(([x,z,c])=>{
+    add(cyl(.38,.26,.6),0xd9822f,x,.95,z);add(ball(.45),0x3f9b3a,x,1.45,z);
+    for(let i=0;i<7;i++)add(ball(.14,6),c,x+Math.sin(i*2.4)*.36,1.6+(i%3)*.14,z+Math.cos(i*2.4)*.36)});
+  // puente rojo
+  for(let i=0;i<=16;i++){const x=-4.4+i*.55,y=.8+1.25*Math.cos(x/4.4*1.4),a=Math.atan(-1.25*1.4/4.4*Math.sin(x/4.4*1.4));
+    add(box(.56,.5,1.8),0xc8bba2,x,Math.round(y*4)/4,-13).material.map=brick;
+    add(box(.6,.12,.12),0xd9392b,x,y+.95,-12.2).rotation.z=a;
+    if(!(i%2))add(box(.16,.95,.16),0xd9392b,x,y+.55,-12.2)}
+  for(const s of [-1,1]){add(box(.7,2,1.9),0xbfb29a,s*4.3,.6,-13);add(ball(.2),0xd8d8d8,s*4.4,2.65,-12.2)}
+  // palmeras, bicicleta, nubes
+  [[-5.2,-21],[5.4,-3.5]].forEach(([x,z])=>{add(cyl(.12,.2,3.6),0x8a6038,x,2.4,z);
+    for(let i=0;i<7;i++){const l=add(new T.ConeGeometry(.28,2,4),0x39a83c,x+Math.cos(i*.9)*.8,4.1,z+Math.sin(i*.9)*.8);l.rotation.set(Math.sin(i*.9)*1.9,0,-Math.cos(i*.9)*1.9)}});
+  for(const z of [-5.8,-6.8]){add(new T.TorusGeometry(.38,.05,6,16),0x2456c8,-4.8,1.05,z).rotation.y=Math.PI/2}
+  add(box(.06,.06,1),0x2456c8,-4.8,1.35,-6.3);add(box(.06,.55,.06),0x2456c8,-4.8,1.45,-6);
+  clouds=[[-34,11,-46,.8],[-12,15,-55,.5],[6,9,-48,1],[24,13,-52,.65],[42,17,-58,.45],[-52,8,-44,.9]].map(([x,y,z,v],k)=>{
+    const g=new T.Group();g.position.set(x,y,z);scene.add(g);
+    for(let i=0;i<7;i++)add(ball(1.2+((i+k)%3)*.55,10),i%3?0xffffff:0xe4f0ff,i*1.3-4,i>0&&i<6?(i%2)*1.1:0,(i%3-1)*1.3,g).scale.y=.75;
+    return{g,x,v}});
+  // nenúfares
+  [[-2.6,-3],[-1.6,-5.5],[2.7,-7]].forEach(([x,z])=>{add(cyl(.6,.6,.04,12),0x58b83c,x,.04,z);
+    for(let i=0;i<7;i++){const p=add(new T.ConeGeometry(.11,.45,5),0xf6a8cf,x+Math.cos(i*.9)*.17,.25,z+Math.sin(i*.9)*.17);p.rotation.set(Math.sin(i*.9)*.7,0,-Math.cos(i*.9)*.7)}});
+  // peces koi
+  [0xf08a24,0xf2c230,0xf4efe4,0xf06a2a,0xf4efe4,0xc98a5a].forEach((c,i)=>{
+    const g=new T.Group();scene.add(g);
+    add(ball(.3,10),c,0,0,0,g).scale.set(1.8,.75,.65);
+    if(c===0xf4efe4)for(const x of [.22,-.22])add(ball(.19),0xe4582a,x,.09,0,g).scale.set(1,.85,1.1);
+    add(box(.16,.26,.24),c,.55,-.02,0,g);add(box(.34,.14,.06),c,-.05,.31,0,g);for(const s of [-1,1]){add(box(.08,.08,.04),0x151515,.4,.08,s*.17,g);add(box(.22,.05,.18),c,.1,-.14,s*.27,g)}
+    const tail=new T.Group();tail.position.x=-.5;g.add(tail);
+    add(new T.ConeGeometry(.22,.45,4),c,-.2,0,0,tail).rotation.z=-Math.PI/2;tail.children[0].scale.z=.2;
+    fish.push({g,tail,i,y:-.6-i*.36,z:.9-(i%3)*1.2,sp:(i%2?-1:1)*(.00022+i*.00002),rx:1.3+(i%3)*.6});
+  });
+  const pos=[];for(let i=0;i<90;i++)pos.push(Math.random()*7.6-3.8,.05,2-Math.random()*22);
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+  spark=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:.08,transparent:true}));scene.add(spark);
+}
+function frame(t){
+  if(document.body.dataset.bg!=="canal"){raf=0;return}
+  const w=innerWidth,h=innerHeight;
+  if(w!==W||h!==H){W=w;H=h;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=Math.min(80,Math.max(62,2*Math.atan(.49*h/w)*180/Math.PI));cam.position.set(0,2.2,9);cam.lookAt(0,.4,-6);cam.updateProjectionMatrix()}
+  const dx=document.documentElement.classList.contains("deluxe");
+  scene.background=scene.background||new T.Color();scene.background.set(dx?0x8fc4e8:0x1f6fe0);
+  for(const f of fish){const a=t*f.sp+f.i*1.9;
+    f.g.position.set(Math.sin(a)*f.rx+(f.i%3-1)*.7,f.y+Math.sin(t/900+f.i)*.08,f.z+Math.cos(a)*.7);
+    f.g.rotation.y=Math.atan2(Math.sin(a)*.7*Math.sign(f.sp),Math.cos(a)*f.rx*Math.sign(f.sp));
+    f.tail.rotation.y=Math.sin(t/160+f.i)*.45}
+  for(const c of clouds)c.g.position.x=((c.x+t*.001*c.v+60)%120)-60;
+  water2.offset.set(Math.floor(t/350)/16%1,Math.floor(t/500)/16%1);
+  water.position.y=Math.sin(t/1200)*.015;spark.material.opacity=.5+Math.sin(t/500)*.4;spark.visible=!window.LIGHT&&!window.PIXEL;
+  r.render(scene,cam);raf=requestAnimationFrame(frame);
+}
+const check=()=>{if(document.body.dataset.bg==="canal"&&!raf){if(!r)try{build()}catch(e){console.error(e);return}W=0;raf=requestAnimationFrame(frame)}};
+new MutationObserver(check).observe(document.body,{attributes:true,attributeFilter:["data-bg"]});check();
+})();
+</script>
+<script>
+(()=>{
+const bs=document.querySelectorAll("#tcolors button"),comp=()=>matchMedia("(pointer:fine)").matches;let cur="";
+window.setColor=c=>{cur=/^#[0-9a-f]{6}$/i.test(c)?c:"";
+  if(cur)document.body.style.setProperty("--acc",cur);else document.body.style.removeProperty("--acc");
+  bs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cur));try{localStorage.setItem("tcolor",cur)}catch(e){}};
+bs.forEach(b=>b.onclick=()=>{setColor(b.dataset.c);if(comp())links().forEach(c=>c.send({t:"color",c:cur}))});
+let v="";try{v=localStorage.getItem("tcolor")||""}catch(e){}setColor(v);
+const h=window.lightHello;window.lightHello=c=>{if(h)h(c);if(comp())c.send({t:"color",c:cur})};
+})();
+</script>
+<style>
+#costa{display:none}
+body[data-bg="costa"]>#costa{display:block;position:fixed!important;inset:0;z-index:0!important;width:100%;height:100%;pointer-events:none;opacity:1!important}
+body[data-bg="costa"]>canvas#forest{display:none}
+</style>
+<canvas id="costa" aria-hidden="true"></canvas>
+<script>
+(()=>{
+const T=window.THREE,cv=document.querySelector("#costa");if(!T)return;
+let r,scene,cam,sea,foam,water,raf=0,W=0,H=0,clouds=[],blades=[];
+const path=z=>-.0012*z*z,o3=new (T?T.Object3D:Object)();
+function build(){
+  r=new T.WebGLRenderer({canvas:cv,antialias:true});scene=new T.Scene();cam=new T.PerspectiveCamera(62,1,.1,400);
+  scene.background=new T.Color();scene.fog=new T.Fog(0xaad8f5,70,230);
+  scene.add(new T.HemisphereLight(0xffffff,0x6fa0a0,.85));const sun=new T.DirectionalLight(0xfff0c8,.55);sun.position.set(-5,9,5);scene.add(sun);
+  const px=(cols,rx=1,ry=1)=>{const c=document.createElement("canvas");c.width=c.height=8;const g=c.getContext("2d");
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=cols[(x*5+y*3+x*y)%cols.length];g.fillRect(x,y,1,1)}
+    const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t};
+  const grain=px(["#ffffff","#e4e4e4","#f4f4f4","#d2d2d2"]),mats={};
+  const mat=c=>mats[c]=mats[c]||new T.MeshLambertMaterial({color:c,map:grain});
+  const box=(w,h,d)=>new T.BoxGeometry(w,h,d);
+  const add=(w,h,d,c,x,y,z,p=scene)=>{const m=new T.Mesh(box(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m};
+  // franjas que siguen la curva del camino
+  const strip=(c,off,w,y,h,step=2,len=step+.15)=>{const n=Math.ceil(100/step),m=new T.InstancedMesh(box(w,h,len),mat(c),n);
+    for(let i=0;i<n;i++){const z=12-i*step;o3.position.set(path(z)+off,y,z);o3.rotation.set(0,Math.atan(-.0024*z),0);o3.updateMatrix();m.setMatrixAt(i,o3.matrix)}scene.add(m)};
+  strip(0xe9dcae,-3.1,1.8,-1.15,.3);                 // playa
+  strip(0x8d9a86,-2.15,.3,-.6,1.2);strip(0xf4f6f4,-2.15,.14,.55,.14);strip(0xf4f6f4,-2.15,.14,.25,.5,2,.14); // muro y baranda
+  strip(0x9bd04a,-1.65,.8,-.1,.2);strip(0xd9cba6,-.65,1.2,-.1,.2);strip(0xeee8da,.05,.2,-.02,.2,.55,.48);
+  strip(0x9a958c,.55,.8,-.1,.2);strip(0x22c3e0,1.65,1.4,-.09,.2);strip(0xffffff,2.42,.12,-.07,.2);
+  strip(0xb9b6bd,4.4,3.9,-.1,.2);strip(0xffffff,4.4,.12,-.06,.16,3,1.3);strip(0x58a83c,8.4,4,.1,.6);strip(0x3f8c34,14,8,.8,2,4);
+  for(let i=0;i<70;i++){const z=8-i*1.4,s=.6+(i*7%5)*.2;add(s,s,s,[0x2f7d32,0x46a03a,0x67b83f][i%3],path(z)+7.4+(i*3%7)*.7,.4+s/2,z)}
+  // bolardos y faroles
+  for(let i=0;i<14;i++){const z=4-i*3.2;add(.24,1,.24,0xffffff,path(z)+.6,.5,z)}
+  for(let i=0;i<6;i++){const z=-4-i*11,x=path(z)-.1;add(.16,6,.16,0x2b8fe0,x,3,z);add(.9,.14,.14,0x2b8fe0,x+.4,6,z);add(.45,.2,.3,0xdff4ff,x+.9,5.92,z)}
+  // molinos
+  [[10,-28],[9,-46],[8,-66],[8,-88]].forEach(([dx,z],i)=>{const x=path(z)+dx;add(.45,11,.45,0xffffff,x,6,z);
+    const g=new T.Group();g.position.set(x,11.6,z+.5);scene.add(g);add(.6,.6,.7,0xe8eef5,0,0,0,g);
+    for(let k=0;k<3;k++){const a=new T.Group();a.rotation.z=k*2.094;g.add(a);add(.34,4.4,.1,0xffffff,0,2.3,0,a)}
+    blades.push({g,i})});
+  // bicicleta con sombrero
+  const b=new T.Group();b.position.set(-1.15,.55,1.6);b.rotation.y=-.75;scene.add(b);
+  for(const x of [-.65,.65]){const w=new T.Mesh(new T.TorusGeometry(.48,.06,4,12),mat(0x2b2b30));w.position.x=x;b.add(w)}
+  [[0,.02,.9,0],[-.3,.25,.8,.9],[.3,.25,.8,-.9],[.05,.5,.75,0],[.6,.4,.85,1.8]].forEach(([x,y,l,a])=>add(l,.09,.09,0xb8321f,x,y,0,b).rotation.z=a);
+  add(.3,.1,.18,0x222222,-.35,.72,0,b);add(.6,.07,.6,0xf2c94c,.55,.95,0,b);add(.34,.2,.34,0xf2c94c,.55,1.07,0,b);add(.36,.07,.36,0xc0392b,.55,1.02,0,b);
+  // flores y pasto
+  for(let i=0;i<60;i++){const x=-2.9+(i*37%19)*.09,z=2.4+(i*23%17)*.14,y=(i*11%9)*.09;add(.24,.24,.24,[0x2f7d32,0x3f9b3a,0x256b2a][i%3],x,y,z);
+    if(i%4===0){const c=i%8?0xffa41f:0xf0582b;add(.2,.2,.07,c,x,y+.2,z+.15);add(.07,.07,.05,0x9a2a12,x,y+.2,z+.2)}}
+  for(let i=0;i<70;i++){const z=4-(i*13%37)*.3;add(.05,.22+(i%3)*.1,.05,i%2?0xc7e63f:0x8fcb35,path(z)-1.3-(i*7%11)*.07,.1,z)}
+  // mar con olas
+  water=px(["#ffffff","#cfeaf5","#e6f6ff","#c2e0ee","#ffffff","#d8f0fa"],60,60);
+  const g=new T.PlaneGeometry(200,220,50,55);g.rotateX(-Math.PI/2);
+  sea=new T.Mesh(g,new T.MeshLambertMaterial({color:0x1fb0d8,map:water,flatShading:true}));sea.position.set(-103,-1.45,-95);scene.add(sea);
+  foam=new T.InstancedMesh(box(.22,.12,1.3),mat(0xffffff),150);scene.add(foam);
+  // nubes
+  [[-70,14,1.5,1],[-28,11,1,.7],[14,22,1.9,.55],[55,13,1.2,.85],[95,18,1.4,.65],[-105,24,1,1.1]].forEach(([x,y,s,v],k)=>{
+    const c=new T.Group();c.position.set(x,y,-130);c.scale.setScalar(s);scene.add(c);
+    for(let i=0;i<22;i++){const q=3+(i*7+k)%4;add(q,q,q,i<7?0xdcebfa:0xffffff,((i*11+k*3)%23)-11,i<7?0:((i*5)%9)*.8*(1-Math.abs((i*11+k*3)%23-11)/16),(i%3)*1.5,c)}
+    c.children.forEach(m=>{m.material=m.material.clone();m.material.fog=false});clouds.push({g:c,x,v})});
+}
+function frame(t){
+  if(document.body.dataset.bg!=="costa"){raf=0;return}
+  const w=innerWidth,h=innerHeight,s=t*.001;
+  if(w!==W||h!==H){W=w;H=h;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=Math.min(80,Math.max(60,2*Math.atan(.46*h/w)*180/Math.PI));cam.position.set(-.3,3.4,8.5);cam.lookAt(-.3,2,-8);cam.updateProjectionMatrix()}
+  scene.background.set(document.documentElement.classList.contains("deluxe")?0x8fc4e8:0x1b7fe6);
+  const p=sea.geometry.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.5+s*1.6)*.16+Math.sin(z*.35+s*1.1)*.14)}
+  p.needsUpdate=true;water.offset.set(Math.floor(s*3)/16%1,Math.floor(s*2)/16%1);
+  for(let i=0;i<150;i++){const line=i%3,z=10-Math.floor(i/3)*1.3,ph=(s*.22+line/3+Math.sin(z*.3)*.15+10)%1;
+    o3.position.set(path(z)-3.6-(1-ph)*3.2,-1.12,z);o3.rotation.set(0,0,0);o3.scale.set(.3+ph*2.2,1,1);o3.updateMatrix();foam.setMatrixAt(i,o3.matrix)}
+  o3.scale.set(1,1,1);foam.instanceMatrix.needsUpdate=true;
+  for(const c of clouds)c.g.position.x=((c.x+s*c.v*2+130)%260)-130;
+  for(const b of blades)b.g.rotation.z=-s*.9-b.i;
+  r.render(scene,cam);raf=requestAnimationFrame(frame);
+}
+const check=()=>{if(document.body.dataset.bg==="costa"&&!raf){if(!r)try{build()}catch(e){console.error(e);return}W=0;raf=requestAnimationFrame(frame)}};
+new MutationObserver(check).observe(document.body,{attributes:true,attributeFilter:["data-bg"]});check();
 })();
 </script>
 </body>
