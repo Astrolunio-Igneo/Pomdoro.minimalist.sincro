@@ -126,7 +126,11 @@ body[data-dial="bloques"]>#dial::after{height:14px;border-radius:0;-webkit-mask:
 body[data-dial="linea"] #time,body[data-dial="bloques"] #time{bottom:22%}
 body[data-dial="numeros"]>#dial{aspect-ratio:2;background:none}
 body[data-dial="numeros"] #time{text-shadow:0 2px 14px rgba(0,0,0,.55)}
-body[data-dial="llenado"]>#dial{border-radius:22%;border:2px solid var(--track);background:linear-gradient(0deg,color-mix(in srgb,var(--acc) 45%,transparent) calc(var(--p,1)*100%),rgba(20,16,40,.3) 0)}
+#dial .amph{display:none}
+body[data-dial="llenado"]>#dial{aspect-ratio:4/5;border-radius:12px;background:none}
+body[data-dial="llenado"]>#dial svg.amph{display:block;width:100%;height:100%;transform:none;overflow:visible}
+body[data-dial="llenado"] #time{top:20%;scale:.76;text-shadow:0 1px 8px #000}
+.amph .wine{transform:translateY(calc((1 - var(--p,1)) * 90px));transition:transform 1s linear}
 </style>
 </head>
 <body>
@@ -139,6 +143,16 @@ body[data-dial="llenado"]>#dial{border-radius:22%;border:2px solid var(--track);
 </nav>
 <button id="dial" aria-label="Tiempo restante">
 <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle id="arc" cx="50" cy="50" r="47" pathLength="1" stroke-dasharray="1"/></svg>
+<svg class="amph" viewBox="0 0 100 125" aria-hidden="true">
+<defs><clipPath id="amphclip"><path d="M38 14C39 26 35 31 27 37C17 45 16 58 21 71C27 89 39 100 44 111H56C61 100 73 89 79 71C84 58 83 45 73 37C65 31 61 26 62 14Z"/></clipPath></defs>
+<path d="M39 17C18 12 12 27 27 39M61 17C82 12 88 27 73 39" fill="none" stroke="#d9ae6a" stroke-width="4" stroke-linecap="round"/>
+<path d="M38 14C39 26 35 31 27 37C17 45 16 58 21 71C27 89 39 100 44 111H56C61 100 73 89 79 71C84 58 83 45 73 37C65 31 61 26 62 14Z" fill="#2a1a24" fill-opacity=".75"/>
+<g clip-path="url(#amphclip)"><g class="wine"><rect y="22" width="100" height="92" fill="#8e2f3c"/><rect y="22" width="100" height="2" fill="#d9707a"/></g>
+<path d="M0 43H100M0 53H100" stroke="#d9ae6a" stroke-width=".8" fill="none"/>
+<path d="M14 51V45H22V49H18V47M26 51V45H34V49H30V47M38 51V45H46V49H42V47M50 51V45H58V49H54V47M62 51V45H70V49H66V47M74 51V45H82V49H78V47" stroke="#d9ae6a" stroke-width="1.1" fill="none"/></g>
+<path d="M38 14C39 26 35 31 27 37C17 45 16 58 21 71C27 89 39 100 44 111H56C61 100 73 89 79 71C84 58 83 45 73 37C65 31 61 26 62 14Z" fill="none" stroke="#d9ae6a" stroke-width="1.8"/>
+<path d="M34 9H66L63 14H37ZM44 111H56L63 119H37Z" fill="#d9ae6a"/>
+</svg>
 <span id="time">25:00</span>
 </button>
 <div class="row" id="controls"><button id="go">Iniciar</button><button id="reset">Reiniciar</button></div>
@@ -194,7 +208,7 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="alpes">Alpenia 5120</button><button data-bg="glaciar">Glacira 8046</button><button data-bg="boreal">Borelia 3390</button><button data-bg="aurora">Aurorion 1111</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button></div>
 </details>
 <details name="menu" class="sec"><summary>⏱️ Estilo del temporizador</summary>
-<div class="row" id="dials"><button type="button" data-dial="circulo">Círculo</button><button type="button" data-dial="linea">Línea</button><button type="button" data-dial="bloques">Bloques</button><button type="button" data-dial="numeros">Solo números</button><button type="button" data-dial="llenado">Llenado</button></div>
+<div class="row" id="dials"><button type="button" data-dial="circulo">Círculo</button><button type="button" data-dial="linea">Línea</button><button type="button" data-dial="bloques">Bloques</button><button type="button" data-dial="numeros">Solo números</button><button type="button" data-dial="llenado">Ánfora romana</button></div>
 </details>
 <details name="menu" class="sec"><summary>🔔 Sonido y avisos</summary>
 <div class="row"><button id="sound"></button><button id="test">Probar</button><button id="notif">Activar notificaciones</button></div>
@@ -1321,6 +1335,17 @@ const set=n=>{if(![...b].some(x=>x.dataset.dial===n))n="circulo";document.body.d
 b.forEach(x=>x.onclick=()=>set(x.dataset.dial));
 let n;try{n=localStorage.getItem("dialStyle")}catch(e){}
 set(n)})();
+</script>
+<script>
+(()=>{
+const outside=(el,e)=>{const r=el.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+let from=null;
+addEventListener("pointerdown",e=>{
+  const d=e.target;from=d.matches?.("dialog[open]:not(#zen)")&&outside(d,e)?d:null;
+  document.querySelectorAll("body>details[open]").forEach(x=>{if(!x.contains(e.target))x.open=false});
+},true);
+addEventListener("click",e=>{if(from&&e.target===from&&outside(from,e))from.close();from=null});
+})();
 </script>
 </body>
 </html>
