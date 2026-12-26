@@ -124,13 +124,9 @@ body[data-dial="linea"]>#dial,body[data-dial="bloques"]>#dial{aspect-ratio:2;bor
 body[data-dial="linea"]>#dial::after,body[data-dial="bloques"]>#dial::after{content:"";position:absolute;left:4%;right:4%;bottom:6%;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--acc) calc(var(--p,1)*100%),var(--track) 0)}
 body[data-dial="bloques"]>#dial::after{height:14px;border-radius:0;-webkit-mask:repeating-linear-gradient(90deg,#000 0 8%,transparent 0 10%);mask:repeating-linear-gradient(90deg,#000 0 8%,transparent 0 10%)}
 body[data-dial="linea"] #time,body[data-dial="bloques"] #time{bottom:22%}
-body[data-dial="numeros"]>#dial{aspect-ratio:2;background:none}
-body[data-dial="numeros"] #time{text-shadow:0 2px 14px rgba(0,0,0,.55)}
-#dial .amph{display:none}
-body[data-dial="llenado"]>#dial{aspect-ratio:4/5;border-radius:12px;background:none}
-body[data-dial="llenado"]>#dial svg.amph{display:block;width:100%;height:100%;transform:none;overflow:visible}
-body[data-dial="llenado"] #time{top:20%;scale:.76;text-shadow:0 1px 8px #000}
-.amph .wine{transform:translateY(calc((1 - var(--p,1)) * 90px));transition:transform 1s linear}
+body[data-dial="llenado"]>#dial,body[data-dial="numeros"]>#dial{aspect-ratio:2;background:none}
+body[data-dial="llenado"] #time,body[data-dial="numeros"] #time{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+body.jar3d[data-dial="llenado"]:not(.t-foco):not([data-land="foco"])>#dial,body.jar3d[data-dial="llenado"]:not(.t-foco):not([data-land="foco"])>#mini{visibility:hidden}
 </style>
 </head>
 <body>
@@ -143,16 +139,6 @@ body[data-dial="llenado"] #time{top:20%;scale:.76;text-shadow:0 1px 8px #000}
 </nav>
 <button id="dial" aria-label="Tiempo restante">
 <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle id="arc" cx="50" cy="50" r="47" pathLength="1" stroke-dasharray="1"/></svg>
-<svg class="amph" viewBox="0 0 100 125" aria-hidden="true">
-<defs><clipPath id="amphclip"><path d="M38 14C39 26 35 31 27 37C17 45 16 58 21 71C27 89 39 100 44 111H56C61 100 73 89 79 71C84 58 83 45 73 37C65 31 61 26 62 14Z"/></clipPath></defs>
-<path d="M39 17C18 12 12 27 27 39M61 17C82 12 88 27 73 39" fill="none" stroke="#d9ae6a" stroke-width="4" stroke-linecap="round"/>
-<path d="M38 14C39 26 35 31 27 37C17 45 16 58 21 71C27 89 39 100 44 111H56C61 100 73 89 79 71C84 58 83 45 73 37C65 31 61 26 62 14Z" fill="#2a1a24" fill-opacity=".75"/>
-<g clip-path="url(#amphclip)"><g class="wine"><rect y="22" width="100" height="92" fill="#8e2f3c"/><rect y="22" width="100" height="2" fill="#d9707a"/></g>
-<path d="M0 43H100M0 53H100" stroke="#d9ae6a" stroke-width=".8" fill="none"/>
-<path d="M14 51V45H22V49H18V47M26 51V45H34V49H30V47M38 51V45H46V49H42V47M50 51V45H58V49H54V47M62 51V45H70V49H66V47M74 51V45H82V49H78V47" stroke="#d9ae6a" stroke-width="1.1" fill="none"/></g>
-<path d="M38 14C39 26 35 31 27 37C17 45 16 58 21 71C27 89 39 100 44 111H56C61 100 73 89 79 71C84 58 83 45 73 37C65 31 61 26 62 14Z" fill="none" stroke="#d9ae6a" stroke-width="1.8"/>
-<path d="M34 9H66L63 14H37ZM44 111H56L63 119H37Z" fill="#d9ae6a"/>
-</svg>
 <span id="time">25:00</span>
 </button>
 <div class="row" id="controls"><button id="go">Iniciar</button><button id="reset">Reiniciar</button></div>
@@ -208,7 +194,7 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="alpes">Alpenia 5120</button><button data-bg="glaciar">Glacira 8046</button><button data-bg="boreal">Borelia 3390</button><button data-bg="aurora">Aurorion 1111</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button></div>
 </details>
 <details name="menu" class="sec"><summary>⏱️ Estilo del temporizador</summary>
-<div class="row" id="dials"><button type="button" data-dial="circulo">Círculo</button><button type="button" data-dial="linea">Línea</button><button type="button" data-dial="bloques">Bloques</button><button type="button" data-dial="numeros">Solo números</button><button type="button" data-dial="llenado">Ánfora romana</button></div>
+<div class="row" id="dials"><button type="button" data-dial="circulo">Círculo</button><button type="button" data-dial="linea">Línea</button><button type="button" data-dial="bloques">Bloques</button><button type="button" data-dial="numeros">Solo números</button><button type="button" data-dial="llenado">Ánfora en la isla</button></div>
 </details>
 <details name="menu" class="sec"><summary>🔔 Sonido y avisos</summary>
 <div class="row"><button id="sound"></button><button id="test">Probar</button><button id="notif">Activar notificaciones</button></div>
@@ -558,6 +544,40 @@ try{
     return {f,g,wood,kinds,jet,drops};
   });
   let themed=null,kind="fire";
+  // ánfora chica que vuelca vino en una fuente mientras corre el enfoque
+  const jar=group(land);jar.visible=false;
+  const isle=group(jar);isle.position.set(-1.3,2.8,.5);
+  mesh(new R.CylinderGeometry(.46,.4,.1,9),0x6aa84a,isle,0,-.05);
+  mesh(new R.ConeGeometry(.4,.4,9),0x6b4329,isle,0,-.3).rotation.x=Math.PI;
+  mesh(new R.CylinderGeometry(.13,.17,.18,8),0xb9b0a6,isle,0,.09);
+  const amph=group(isle);amph.position.y=.45;amph.rotation.z=-1;amph.scale.setScalar(1.25);
+  const clay=0xb9714a,trim=0xd9ae6a;
+  const shape=[[0,-.31],[.07,-.31],[.05,-.26],[.14,-.14],[.2,.03],[.18,.13],[.07,.2],[.055,.27],[.09,.31]].map(([x,y])=>new R.Vector2(x,y));
+  // barro translúcido: el vino de adentro marca cuánto tiempo queda
+  gl.localClippingEnabled=true;
+  const level=new R.Plane(new R.Vector3(0,-1,0),0),center=new R.Vector3();
+  const inside=new R.Mesh(new R.LatheGeometry(shape,24),new R.MeshBasicMaterial({color:0x9c2f42,side:R.DoubleSide,clippingPlanes:[level]}));
+  inside.scale.set(.92,.97,.92);amph.add(inside);
+  const shell=new R.Mesh(new R.LatheGeometry(shape,24),new R.MeshStandardMaterial({color:clay,roughness:.5,transparent:true,opacity:.34,depthWrite:false,side:R.DoubleSide}));
+  shell.renderOrder=1;amph.add(shell);
+  mesh(new R.TorusGeometry(.09,.014,6,24),trim,amph,0,.31).rotation.x=Math.PI/2;
+  mesh(new R.TorusGeometry(.07,.016,6,20),trim,amph,0,-.31).rotation.x=Math.PI/2;
+  [-1,1].forEach(d=>{const h=mesh(new R.TorusGeometry(.075,.018,5,10,Math.PI),clay,amph,d*.095,.18);h.rotation.z=-d*Math.PI/2});
+  mesh(new R.CylinderGeometry(.24,.2,.09,12),0xb9b0a6,jar,-.7,.045,1);
+  const pool=mesh(new R.CylinderGeometry(.2,.2,.02,12),0x8e2f3c,jar,-.7,.095,1);
+  document.body.classList.add("jar3d");
+  // hilo de vino: curva suave que se afina al caer, con brillos y ondas en la fuente
+  const path=new R.QuadraticBezierCurve3(new R.Vector3(-.975,3.46,.5),new R.Vector3(-.7,3.55,.65),new R.Vector3(-.7,.105,1));
+  const tube=new R.TubeGeometry(path,48,.028,10,false),pos=tube.attributes.position;
+  for(let i=0;i<=48;i++){
+    const c=path.getPointAt(i/48),k=1-.6*i/48;
+    for(let j=0;j<=10;j++){const n=i*11+j;pos.setXYZ(n,c.x+(pos.getX(n)-c.x)*k,c.y+(pos.getY(n)-c.y)*k,c.z+(pos.getZ(n)-c.z)*k)}
+  }
+  tube.computeVertexNormals();
+  const liquid=new R.MeshStandardMaterial({color:0x9c2f42,roughness:.2,transparent:true,opacity:.9});
+  const stream=new R.Mesh(tube,liquid);jar.add(stream);
+  const glints=[0,1,2].map(()=>{const m=new R.Mesh(new R.SphereGeometry(.014,10,8),new R.MeshBasicMaterial({color:0xe58a98,transparent:true,opacity:.55,depthWrite:false}));jar.add(m);return m});
+  const ripples=[0,1].map(()=>{const m=new R.Mesh(new R.TorusGeometry(.18,.006,6,32),new R.MeshBasicMaterial({color:0xd9707a,transparent:true,depthWrite:false}));m.rotation.x=Math.PI/2;m.position.set(-.7,.11,1);jar.add(m);return m});
   function theme(t){
     const name=document.body.dataset.bg||"";
     if(name!==themed){
@@ -632,6 +652,25 @@ try{
       });
       T.g.rotation.z=Math.sin(t/1400+i)*.018;
     });
+    jar.visible=document.body.dataset.dial==="llenado";
+    if(jar.visible){
+      const rest=clamp(left()/full()),used=1-rest;
+      amph.getWorldPosition(center);level.constant=center.y+(-.34+.68*rest)*land.scale.x;
+      inside.visible=rest>0;
+      pool.visible=used>0;pool.scale.set(.25+.75*used,1,.25+.75*used);
+      const flow=S.running&&rest>0,time=t||0;
+      stream.visible=flow;
+      glints.forEach((m,i)=>{
+        const q=(time/900+i/3)%1,at=path.getPointAt(q),dir=path.getTangentAt(q);
+        m.visible=flow;m.position.set(at.x,at.y,at.z+.028*(1-.6*q));
+        m.scale.set(.8,2.2,.8);m.rotation.z=Math.atan2(-dir.x,dir.y);
+        m.material.opacity=.55*Math.sin(q*Math.PI);
+      });
+      ripples.forEach((m,i)=>{
+        const q=(time/1400+i/2)%1,r=(.2+.8*q)*pool.scale.x;
+        m.visible=flow&&pool.visible;m.scale.set(r,r,1);m.material.opacity=.7*(1-q);
+      });
+    }
     const alt=document.body.classList.contains("lago");
     const scape=scapeFrame(t||0,(cw||1)/(ch||1));
     const name=document.body.dataset.land,foco=name==="foco";
@@ -662,7 +701,7 @@ function render(){
   else if(S.running&&wasRunning===false)chime(S.mode);
   wasRunning=S.running;
   const l=left(),txt=String(Math.floor(l/60)).padStart(2,"0")+":"+String(l%60).padStart(2,"0");
-  $("#time").textContent=txt;grow(l);document.title=txt+" · Pomodoro";
+  $("#time").textContent=txt;grow(l);document.title=document.body.matches('.jar3d[data-dial="llenado"]')?"Pomodoro":txt+" · Pomodoro";
   $("#arc").style.strokeDashoffset=1-Math.min(1,l/full());
   $("#arc").style.opacity=l?1:0;
   $("#dial").style.setProperty("--p",Math.min(1,l/full()).toFixed(4));
