@@ -190,6 +190,7 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <h2 id="wt"></h2><div id="week"></div>
 <h2 id="mt"></h2><div id="month"></div>
 </details>
+<div class="row" style="margin:8px 0"><button type="button" id="light">⚡ Modo light</button></div>
 <details name="menu" class="sec"><summary>🏔️ Fondos</summary>
 <div class="row" id="bgs"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="alpes">Alpenia 5120</button><button data-bg="glaciar">Glacira 8046</button><button data-bg="boreal">Borelia 3390</button><button data-bg="aurora">Aurorion 1111</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button></div>
 </details>
@@ -213,6 +214,24 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <p id="msg" role="status"></p>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// modo light: menos resolución, sin suavizado ni animaciones y menos cuadros por segundo
+(()=>{try{window.LIGHT=localStorage.getItem("light")==="1"}catch(e){}
+if(!window.LIGHT)return;
+const st=document.createElement("style");
+st.textContent="*,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important;text-shadow:none!important;box-shadow:none!important}";
+document.head.appendChild(st);
+const raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window),jobs=new Map();let n=0;
+window.requestAnimationFrame=cb=>{const id=++n;jobs.set(id,{t:setTimeout(()=>{const j=jobs.get(id);j.r=raf(t=>{jobs.delete(id);cb(t)})},66)});return id};
+window.cancelAnimationFrame=id=>{const j=jobs.get(id);if(!j)return;clearTimeout(j.t);if(j.r)caf(j.r);jobs.delete(id)};
+if(!window.THREE)return;
+const W=THREE.WebGLRenderer;
+THREE.WebGLRenderer=function(o){
+  const r=new W({...o,antialias:false,precision:"mediump",powerPreference:"low-power"}),ratio=r.setPixelRatio.bind(r);
+  r.setPixelRatio=()=>ratio(.6);ratio(.6);return r;
+};
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
@@ -651,6 +670,7 @@ try{
         m.rotation.z=Math.sin(t/900+i+j)*.06;
       });
       T.g.rotation.z=Math.sin(t/1400+i)*.018;
+      if(window.islePlant)window.islePlant(T,k);
     });
     jar.visible=document.body.dataset.dial==="llenado";
     if(jar.visible){
@@ -807,6 +827,9 @@ $("#down").onclick=()=>{
   a.download="pomodoro-"+day(Date.now())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 $("#up").onclick=()=>$("#file").click();
+$("#light").textContent="⚡ Modo light: "+(window.LIGHT?"activado":"apagado");
+$("#light").setAttribute("aria-pressed",!!window.LIGHT);
+$("#light").onclick=()=>{try{localStorage.setItem("light",window.LIGHT?"0":"1");location.reload()}catch(e){$("#msg").textContent="Este navegador no permite guardar el modo."}};
 $("#file").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{
@@ -841,6 +864,26 @@ const TYPES=[
 const RARE=[{name:"Bambú de jade",at:112,c:"#52c27a"},{name:"Loto lunar",at:140,c:"#ff8fc7"},
   {name:"Cactus del desierto",at:168,c:"#ff9f43"},{name:"Árbol de cristal",at:240,c:"#6fe3ff"}];
 let zfx=[];
+// la isla principal cultiva la última especie desbloqueada
+window.islePlant=(T,k)=>{
+  const total=Object.values(S.log||{}).reduce((a,x)=>a+x.p,0);
+  const type=[...TYPES,...RARE].filter(t=>t.at<=total).sort((a,b)=>b.at-a.at)[0]||TYPES[0];
+  if(T.kind!==type.name){
+    T.kind=type.name;
+    if(T.sp){T.sp.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});T.g.remove(T.sp);T.sp=null}
+    T.seed.material.color.set(type===TYPES[0]?"#c8955f":type.c);
+    if(type!==TYPES[0]){
+      const rare=RARE.indexOf(type),keep=zfx.length;
+      if(rare<0)T.sp=zenTree(type,T.g);
+      else{T.sp=new R.Group();T.g.add(T.sp);rarePlant(rare,T.sp,type.c)}
+      zfx.length=keep;
+    }
+  }
+  if(T.sp){
+    T.wood.visible=false;T.leaves.forEach(m=>m.visible=false);
+    T.sp.visible=T.p>=.06;T.sp.scale.setScalar(1.4*(.15+.85*k));
+  }
+};
 function glow(m,c,k){if(m.material.emissive){m.material.emissive.set(c);m.material.emissiveIntensity=k}return m}
 function rarePlant(i,g,c){
   if(i===0)[[-.25,0,1.5],[.05,.15,1.9],[.3,-.1,1.2]].forEach(([x,z,y])=>{
