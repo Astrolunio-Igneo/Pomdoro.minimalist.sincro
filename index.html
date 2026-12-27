@@ -131,6 +131,25 @@ body.jar3d[data-dial="llenado"]:not(.t-foco):not([data-land="foco"])>#dial,body.
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1b2a4a"><script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")</script>
 </head>
 <body>
+<div id="portada" role="img" aria-label="PomoForest"><i style="left:0%;top:0%;animation-delay:0.0s"></i><i style="left:37%;top:53%;animation-delay:0.3s"></i><i style="left:74%;top:35%;animation-delay:0.6s"></i><i style="left:14%;top:17%;animation-delay:0.8999999999999999s"></i><i style="left:51%;top:70%;animation-delay:1.2s"></i><i style="left:88%;top:52%;animation-delay:1.5s"></i><i style="left:28%;top:34%;animation-delay:1.7999999999999998s"></i><i style="left:65%;top:16%;animation-delay:0.0s"></i><i style="left:5%;top:69%;animation-delay:0.3s"></i><i style="left:42%;top:51%;animation-delay:0.6s"></i><i style="left:79%;top:33%;animation-delay:0.8999999999999999s"></i><i style="left:19%;top:15%;animation-delay:1.2s"></i><i style="left:56%;top:68%;animation-delay:1.5s"></i><i style="left:93%;top:50%;animation-delay:1.7999999999999998s"></i><i style="left:33%;top:32%;animation-delay:0.0s"></i><i style="left:70%;top:14%;animation-delay:0.3s"></i><i style="left:10%;top:67%;animation-delay:0.6s"></i><i style="left:47%;top:49%;animation-delay:0.8999999999999999s"></i><i style="left:84%;top:31%;animation-delay:1.2s"></i><i style="left:24%;top:13%;animation-delay:1.5s"></i><i style="left:61%;top:66%;animation-delay:1.7999999999999998s"></i><i style="left:1%;top:48%;animation-delay:0.0s"></i><i style="left:38%;top:30%;animation-delay:0.3s"></i><i style="left:75%;top:12%;animation-delay:0.6s"></i><i style="left:15%;top:65%;animation-delay:0.8999999999999999s"></i><i style="left:52%;top:47%;animation-delay:1.2s"></i><i style="left:89%;top:29%;animation-delay:1.5s"></i><i style="left:29%;top:11%;animation-delay:1.7999999999999998s"></i><i style="left:66%;top:64%;animation-delay:0.0s"></i><i style="left:6%;top:46%;animation-delay:0.3s"></i><i style="left:43%;top:28%;animation-delay:0.6s"></i><i style="left:80%;top:10%;animation-delay:0.8999999999999999s"></i><i style="left:20%;top:63%;animation-delay:1.2s"></i><i style="left:57%;top:45%;animation-delay:1.5s"></i>
+<svg viewBox="0 0 40 42" shape-rendering="crispEdges" aria-hidden="true"><rect x="19" y="17" width="2" height="9" fill="#8a5a36"/><rect x="13" y="11" width="14" height="7" fill="#236b3c"/><rect x="15" y="8" width="10" height="3" fill="#236b3c"/><rect x="17" y="6" width="6" height="2" fill="#236b3c"/><rect x="14" y="11" width="9" height="4" fill="#3fa558"/><rect x="16" y="8" width="6" height="3" fill="#3fa558"/><rect x="16" y="10" width="3" height="2" fill="#7ddc7f"/><rect x="19" y="7" width="2" height="1" fill="#7ddc7f"/><rect x="23" y="13" width="1" height="1" fill="#f7a8c4"/><rect x="17" y="15" width="1" height="1" fill="#f7a8c4"/><rect x="21" y="10" width="1" height="1" fill="#f7a8c4"/><rect x="7" y="26" width="26" height="2" fill="#8ed35a"/><rect x="7" y="28" width="26" height="1" fill="#4f9e3f"/><rect x="9" y="29" width="22" height="3" fill="#9a6638"/><rect x="12" y="32" width="16" height="3" fill="#7a4c2b"/><rect x="16" y="35" width="8" height="3" fill="#5c3822"/><rect x="19" y="38" width="3" height="2" fill="#5c3822"/></svg>
+<h1>PomoForest</h1><p>Sembrá tu enfoque</p><small>Tocá para entrar</small></div>
+<style>
+#portada#portada{position:fixed!important;inset:0;z-index:99!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;color:#f4f8ff;background:linear-gradient(#0b1230,#1c2f5e 60%,#2f6a72);transition:opacity .7s!important}
+#portada i{position:absolute;width:3px;height:3px;background:#fff4c2;animation:ptitila 2s infinite!important}
+#portada svg{width:min(62vw,250px);animation:pflota 3s ease-in-out infinite!important}
+#portada h1{margin:18px 0 4px;font:700 2.6rem 'Pixelify Sans',monospace;text-shadow:0 4px 0 #0006!important}
+#portada p{margin:0;color:#a8e6cf;letter-spacing:.12em}
+#portada small{position:absolute;bottom:calc(32px + env(safe-area-inset-bottom,0px));opacity:.6}
+@keyframes pflota{50%{transform:translateY(-10px)}}
+@keyframes ptitila{50%{opacity:.15}}
+</style>
+<script>
+(()=>{const p=document.querySelector("#portada");let fin=false;
+const salir=()=>{if(fin)return;fin=true;p.style.opacity="0";setTimeout(()=>p.remove(),700)};
+p.onclick=salir;setTimeout(salir,3000)})();
+</script>
+
 <canvas id="lake" aria-hidden="true"></canvas>
 <div id="war" aria-hidden="true"><img alt=""><img alt=""></div>
 <canvas id="forest" aria-hidden="true"></canvas>
