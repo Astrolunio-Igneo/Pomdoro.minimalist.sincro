@@ -146,7 +146,7 @@ body.jar3d[data-dial="llenado"]:not(.t-foco):not([data-land="foco"])>#dial,body.
 </style>
 <script>
 (()=>{const p=document.querySelector("#portada");let fin=false;
-const salir=()=>{if(fin)return;fin=true;p.style.opacity="0";setTimeout(()=>p.remove(),700)};
+const salir=()=>{if(fin)return;fin=true;p.style.opacity="0";setTimeout(()=>{p.remove();document.dispatchEvent(new Event("portadafin"))},700)};
 p.onclick=salir;setTimeout(salir,3000)})();
 </script>
 
@@ -913,7 +913,8 @@ $("#test").onclick=()=>{wake();chime("work")};
 $("#notif").onclick=askNotify;
 $("#yes").onclick=()=>{snd.on=true;wake();askNotify();drawSound();chime("work");$("#hello").close()};
 $("#no").onclick=()=>{snd.on=false;drawSound();$("#hello").close()};
-const showHello=snd.on;drawSound();if(showHello)$("#hello").showModal();
+const showHello=snd.on;drawSound();if(showHello){const abrir=()=>$("#hello").showModal();
+if(document.querySelector("#portada"))document.addEventListener("portadafin",abrir,{once:true});else abrir()}
 const TYPES=[
   {name:"Roble",at:1,c:"#4f9d4a",shape:"round"},{name:"Pino",at:4,c:"#2f7358",shape:"pine"},
   {name:"Cerezo",at:12,c:"#f2a7bd",shape:"round"},{name:"Sauce",at:28,c:"#9cbf5a",shape:"willow"},
