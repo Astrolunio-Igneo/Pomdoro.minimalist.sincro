@@ -67,7 +67,7 @@ details[open]{background:rgba(20,16,40,.92);border-radius:18px;padding:8px}
 @media(max-aspect-ratio:1/1){nav{flex-wrap:nowrap;gap:5px}nav button{padding:8px 10px;font-size:.85rem}details[open]{max-width:94vw}}
 @media(min-aspect-ratio:1/1) and (max-width:1100px){body{padding-bottom:64px}body>#player:not(#forest){max-width:calc(50vw - 150px)}#song{display:none}body>details:not(#forest){max-width:calc(50vw - 150px)}}
 @media(min-aspect-ratio:1/1) and (max-width:760px){nav{align-self:flex-start;padding-left:10px}nav button{padding:6px 8px;font-size:.78rem}}
-#dial{--k:calc(1 + .4*var(--g,0));flex:none;transition:width 1s,opacity .8s}
+#dial{--k:calc((1 + .4*var(--g,0))*var(--z,1));flex:none;transition:width 1s,opacity .8s}
 body>#dial{width:calc(min(52vw,25vh)*var(--k))}#dial #time{transition:font-size 1s}
 @media(min-aspect-ratio:1/1){body>#dial{width:calc(min(30vw,27vh)*var(--k))}#dial #time{font-size:calc(min(7.5vw,7.5vh)*var(--k))}}
 @media(max-aspect-ratio:1/1){body>#dial{width:min(calc(min(64vw,28vh)*var(--k)),88vw)}#dial #time{font-size:calc(min(15.5vw,7vh)*var(--k))}}
@@ -233,7 +233,8 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <div id="bgs"><details name="fondos" class="subbg"><summary>✨ Animaciones</summary><div class="row"><button data-bg="canal">Koinawa 2626</button><button data-bg="costa">Shiokaze 5050</button><button data-bg="playa">Kanisora 4040</button><button data-bg="arcade">Asobiba 8080</button><button data-bg="fuente">Izumi 7777</button><button data-bg="hima">Himawari 3333</button><button data-bg="aurora">Aurorion 1111</button></div></details><details name="fondos" class="subbg"><summary>🏛️ Fundadores</summary><div class="row"><button data-bg="lurxios">Lurxios 9208</button><button data-bg="vector">Vextra 4471</button><button data-bg="lago">Nivaria 3057</button><button data-bg="alpes">Alpenia 5120</button><button data-bg="glaciar">Glacira 8046</button><button data-bg="boreal">Borelia 3390</button><button data-bg="desierto">Saharix 6610</button><button data-bg="mar">Marvion 2284</button><button data-bg="cascadas">Kaskadia 7793</button><button data-bg="machu">Pikchuria 1450</button><button data-bg="castillo">Kastelia 1212</button><button data-bg="selva">Templaria 1118</button><button data-bg="foco">Fokus 1944</button></div></details></div>
 </details>
 <details name="menu" class="sec"><summary>⏱️ Estilo del temporizador</summary>
-<div class="row" id="dials"><button type="button" data-dial="circulo">Círculo</button><button type="button" data-dial="linea">Línea</button><button type="button" data-dial="bloques">Bloques</button><button type="button" data-dial="numeros">Solo números</button><button type="button" data-dial="llenado">Ánfora en la isla</button></div>
+<div class="row" id="dials"><button type="button" data-dial="circulo">Círculo</button><button type="button" data-dial="linea">Línea</button><button type="button" data-dial="bloques">Bloques</button><button type="button" data-dial="numeros">Solo números</button><button type="button" data-dial="pixel">Pixel art</button><button type="button" data-dial="digital">Digital</button><button type="button" data-dial="puntos">Puntos</button><button type="button" data-dial="neon">Neón</button><button type="button" data-dial="contorno">Contorno</button><button type="button" data-dial="llenado">Ánfora en la isla</button></div>
+<div id="sizebox"><p>Tamaño del círculo</p><div class="row" id="sizes"><button type="button" data-size="s">Pequeño</button><button type="button" data-size="m">Mediano</button><button type="button" data-size="l">Grande</button></div></div>
 <p>Color</p>
 <div class="row" id="tcolors"><button type="button" data-c="">Original</button><button type="button" data-c="#9dbfaf"><span style="color:#9dbfaf">●</span> Salvia</button><button type="button" data-c="#9bb8d3"><span style="color:#9bb8d3">●</span> Niebla</button><button type="button" data-c="#b8add6"><span style="color:#b8add6">●</span> Lavanda</button><button type="button" data-c="#d8c3a0"><span style="color:#d8c3a0">●</span> Arena</button><button type="button" data-c="#d9a9a9"><span style="color:#d9a9a9">●</span> Rosa</button><button type="button" data-c="#e8e6e0"><span style="color:#e8e6e0">●</span> Perla</button></div>
 </details>
@@ -1544,13 +1545,17 @@ sync();
 (()=>{const b=document.querySelectorAll("#dials button");
 const set=n=>{if(![...b].some(x=>x.dataset.dial===n))n="circulo";document.body.dataset.dial=n;b.forEach(x=>x.setAttribute("aria-pressed",x.dataset.dial===n));try{localStorage.setItem("dialStyle",n)}catch(e){}};
 const pc=()=>matchMedia("(pointer:fine)").matches,cur=()=>document.body.dataset.dial;
-const share=skip=>links().forEach(c=>{if(c!==skip)c.send({t:"dial",name:cur()})});
-window.dialHello=c=>c.send({t:"dial",name:cur(),init:true,pc:pc()});
+const share=skip=>links().forEach(c=>{if(c!==skip)c.send({t:"dial",name:cur(),size:size()})});
+const zs=document.querySelectorAll("#sizes button"),size=()=>document.body.dataset.size||"m";
+const setSize=z=>{if(z!=="s"&&z!=="l")z="m";document.body.dataset.size=z;zs.forEach(x=>x.setAttribute("aria-pressed",x.dataset.size===z));try{localStorage.setItem("dialSize",z)}catch(e){}};
+zs.forEach(x=>x.onclick=()=>{setSize(x.dataset.size);share()});
+try{setSize(localStorage.getItem("dialSize"))}catch(e){setSize("m")}
+window.dialHello=c=>c.send({t:"dial",name:cur(),size:size(),init:true,pc:pc()});
 window.dialSync=(m,from)=>{
   // al conectar, manda el estilo de la compu
-  if(m.init&&pc()&&!m.pc){from.send({t:"dial",name:cur()});return}
-  if(m.name===cur())return;
-  set(String(m.name));share(from);
+  if(m.init&&pc()&&!m.pc){from.send({t:"dial",name:cur(),size:size()});return}
+  if(m.name===cur()&&(!m.size||m.size===size()))return;
+  set(String(m.name));if(m.size)setSize(m.size);share(from);
 };
 b.forEach(x=>x.onclick=()=>{set(x.dataset.dial);share()});
 let n;try{n=localStorage.getItem("dialStyle")}catch(e){}
@@ -2061,17 +2066,29 @@ function pegar(g,buf,x,y,w,h,H){
     }
     g.restore();
   }
-  if(y+h<H-1)tira((H-y-h)/u,false,(e,W,hh)=>{ // el piso a cuadros sigue hacia adelante
-    d(e,"#4f7564",0,0,W,hh);
-    const cx=W*.5;
-    for(let j=0,z=0,a=34;z<hh;j++,z+=a,a+=7){
-      const tw=a*1.7;
-      for(let i=-Math.ceil(cx/tw)-1;i<=Math.ceil(cx/tw)+1;i++){
-        e.fillStyle=(i+j)&1?"#a9bfae":"#557d6b";e.beginPath();
-        e.moveTo(cx+i*tw,z);e.lineTo(cx+(i+1)*tw,z);e.lineTo(cx+(i+1)*(tw+12),z+a);e.lineTo(cx+i*(tw+12),z+a);e.fill();
-      }
+  if(y+h<H-1)tira((H-y-h)/u,false,(e,W,hh)=>{ // el piso sigue con la misma perspectiva de las baldosas de la imagen
+    const M=[30.0952,-68.3177,250.2,-25.432,-34.5028,458.567,-0.0824791,-0.137714],y0=504; // y0: fila de la imagen donde empieza la franja
+    const pt=(a,c)=>{const q=M[6]*a+M[7]*c+1;return q<.15?null:[(M[0]*a+M[1]*c+M[2])/q+ox,(M[3]*a+M[4]*c+M[5])/q-y0]};
+    d(e,"#46677f",0,0,W,hh);
+    for(let i=-24;i<=32;i++)for(let j=-24;j<=32;j++){
+      const p=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)];
+      if(p.includes(null)||p.every(q=>q[1]<0)||p.every(q=>q[1]>hh)||p.every(q=>q[0]<0)||p.every(q=>q[0]>W))continue;
+      e.fillStyle=e.strokeStyle=(i+j)&1?"#5c7498":"#376568";e.lineWidth=.6;
+      e.beginPath();p.forEach(([a,c],n)=>n?e.lineTo(a,c):e.moveTo(a,c));e.closePath();e.fill();e.stroke();
     }
-    const gr=e.createLinearGradient(0,0,0,hh);gr.addColorStop(0,"#0c1c1822");gr.addColorStop(1,"#08140fcc");e.fillStyle=gr;e.fillRect(0,0,W,hh);
+    // la arena continúa la diagonal donde termina el piso
+    const borde=py=>645+(py-500)*.76+ox;
+    e.fillStyle="#f6e2bd";e.beginPath();e.moveTo(borde(y0),0);e.lineTo(W,0);e.lineTo(W,hh);e.lineTo(borde(y0+hh),hh);e.fill();
+    const gr=e.createLinearGradient(0,36,0,hh);gr.addColorStop(0,"#08140f00");gr.addColorStop(1,"#08140f66");e.fillStyle=gr;e.fillRect(0,0,W,hh);
+    // patas del banquito y base del mueble que la imagen dejaba cortadas
+    const pol=(c,q)=>{e.fillStyle=c;e.beginPath();q.forEach(([a,b],n)=>n?e.lineTo(a+ox,b-y0):e.moveTo(a+ox,b-y0));e.closePath();e.fill()};
+    pol("#7d8db8",[[0,500],[38,500],[38,526],[0,547]]);
+    for(const [a,b,w,fin] of [[69,-.1,10,556],[106,0,14,576],[212,.12,13,572]]){
+      const x=py=>a+b*(py-540);
+      pol("#4f5f88",[[x(500),500],[x(500)+w,500],[x(fin)+w,fin],[x(fin),fin]]);
+      pol("#7486b0",[[x(500)+w*.45,500],[x(500)+w*.75,500],[x(fin)+w*.75,fin],[x(fin)+w*.45,fin]]);
+      pol("#14182a",[[x(fin),fin-3],[x(fin)+w,fin-3],[x(fin)+w,fin+5],[x(fin),fin+5]]);
+    }
   });
 }
 const cv=document.querySelector("#arcade"),g=cv.getContext("2d"),img=new Image(),cloud=new Image();
@@ -2309,16 +2326,53 @@ q("#tutogo").onclick=()=>{
 };
 })();
 </script>
-<style>#pxtime{display:none;position:absolute;inset:0;place-items:center;pointer-events:none}body #dial #pxtime svg{display:block!important;width:3.3em!important;height:.89em!important;max-width:92%;transform:none;overflow:visible;shape-rendering:crispEdges}</style>
+<style>#pxtime{display:none;position:absolute;inset:0;place-items:center;pointer-events:none}body[data-dial="pixel"]>#dial{aspect-ratio:2;background:none}body[data-dial="pixel"] #dial #time{opacity:0}body[data-dial="pixel"] #dial #pxtime{display:grid}body #dial #pxtime svg{display:block!important;width:3.3em!important;height:.89em!important;max-width:92%;transform:none;overflow:visible;shape-rendering:crispEdges}
+#sizes button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+body:not([data-dial="circulo"]) #sizebox{display:none}
+body[data-dial="circulo"][data-size="s"]>#dial{--z:.72}body[data-dial="circulo"][data-size="l"]>#dial{--z:1.3}
+body[data-dial="circulo"]>#dial{container-type:inline-size}body[data-dial="circulo"] #dial #time{font-size:24cqw!important}
+body[data-dial="digital"]>#dial,
+body[data-dial="puntos"]>#dial,
+body[data-dial="neon"]>#dial,
+body[data-dial="contorno"]>#dial{aspect-ratio:2;background:none}
+body[data-dial="digital"] #dial #time,
+body[data-dial="puntos"] #dial #time{opacity:0!important}
+body[data-dial="digital"] #dial #pxtime,
+body[data-dial="puntos"] #dial #pxtime{display:grid}
+body[data-dial="neon"] #dial #time,
+body[data-dial="contorno"] #dial #time{opacity:1!important}
+body[data-dial="neon"] #dial #pxtime,
+body[data-dial="contorno"] #dial #pxtime{display:none}
+body[data-dial="neon"] #dial #time{font-family:Quicksand,system-ui,sans-serif!important;font-weight:500;color:#fff;filter:drop-shadow(0 0 3px var(--acc)) drop-shadow(0 0 12px var(--acc))}
+body[data-dial="contorno"] #dial #time{font-family:system-ui,sans-serif!important;font-weight:800;color:transparent;-webkit-text-stroke:2px var(--acc);filter:drop-shadow(0 2px 5px #0009)}
+</style>
 <script>
 (()=>{
 const t=document.querySelector("#time");if(!t)return;
 const d=document.createElement("div");d.id="pxtime";d.setAttribute("aria-hidden","true");t.after(d);
 const F={0:"01110 11011 11011 11011 11011 11011 01110",1:"00110 01110 00110 00110 00110 00110 01111",2:"01110 11011 00011 00110 01100 11000 11111",3:"11110 00011 00011 01110 00011 00011 11110",4:"00011 00111 01011 11011 11111 00011 00011",5:"11111 11000 11110 00011 00011 11011 01110",6:"01110 11000 11000 11110 11011 11011 01110",7:"11111 00011 00110 00110 01100 01100 01100",8:"01110 11011 11011 01110 11011 11011 01110",9:"01110 11011 11011 01111 00011 00011 01110",":":"00 11 11 00 11 11 00"};
 let prev="";
+const svg=(w,body)=>`<svg viewBox="0 0 ${Math.max(1,w)} 7" style="filter:drop-shadow(0 2px 4px #000a)">${body}</svg>`;
+// siete segmentos, como un reloj despertador
+const SEG=["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg","abcdfg"];
+const R={a:[.6,0,2.8,.8],b:[3.2,.6,.8,2.6],c:[3.2,3.8,.8,2.6],d:[.6,6.2,2.8,.8],e:[0,3.8,.8,2.6],f:[0,.6,.8,2.6],g:[.6,3.1,2.8,.8]};
+function digital(v){let x=0,o="";
+  const r=(a,b,w,h,al)=>o+=`<rect x="${a}" y="${b}" width="${w}" height="${h}" rx=".3" style="fill:var(--acc)" opacity="${al}"/>`;
+  for(const ch of v){
+    if(ch===":"){r(x,1.8,.8,.8,1);r(x,4.4,.8,.8,1);x+=1.8;continue}
+    for(const k in R){const [a,b,w,h]=R[k];r(x+a,b,w,h,SEG[ch].includes(k)?1:.14)}
+    x+=5}
+  return svg(x-1,o)}
+function puntos(v){let x=0,o="";
+  for(const ch of v){const g=F[ch];if(!g)continue;const rows=g.split(" ");
+    rows.forEach((row,y)=>[...row].forEach((p,i)=>{if(p==="1")o+=`<circle cx="${x+i+.5}" cy="${y+.5}" r=".43" style="fill:var(--acc);stroke:none"/>`}));
+    x+=rows[0].length+1}
+  return svg(x-1,o)}
 function draw(){
   const s=getComputedStyle(t).fontSize;if(d.style.fontSize!==s)d.style.fontSize=s;
-  const v=t.textContent.trim();if(v===prev)return;prev=v;
+  const v=t.textContent.trim(),m=document.body.dataset.dial,key=m+v;if(key===prev)return;prev=key;
+  if(m==="digital"){d.innerHTML=digital(v);return}
+  if(m==="puntos"){d.innerHTML=puntos(v);return}
   let x=0,sh="",fg="";
   for(const ch of v){const g=F[ch];if(!g)continue;const rows=g.split(" ");
     rows.forEach((row,y)=>[...row].forEach((p,i)=>{if(p!=="1")return;
