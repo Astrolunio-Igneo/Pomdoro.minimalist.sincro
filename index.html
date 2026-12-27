@@ -137,17 +137,16 @@ body.jar3d[data-dial="llenado"]:not(.t-foco):not([data-land="foco"])>#dial,body.
 <style>
 #portada#portada{position:fixed!important;inset:0;z-index:99!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;color:#f4f8ff;background:linear-gradient(#0b1230,#1c2f5e 60%,#2f6a72);transition:opacity .7s!important}
 #portada i{position:absolute;width:3px;height:3px;background:#fff4c2;animation:ptitila 2s infinite!important}
-#portada svg{width:min(62vw,250px);animation:pflota 3s ease-in-out infinite!important}
+#portada svg{width:min(62vw,250px)}
 #portada h1{margin:18px 0 4px;font:700 2.6rem 'Pixelify Sans',monospace;text-shadow:0 4px 0 #0006!important}
 #portada p{margin:0;color:#a8e6cf;letter-spacing:.12em}
 #portada small{position:absolute;bottom:calc(32px + env(safe-area-inset-bottom,0px));opacity:.6}
-@keyframes pflota{50%{transform:translateY(-10px)}}
 @keyframes ptitila{50%{opacity:.15}}
 </style>
 <script>
 (()=>{const p=document.querySelector("#portada");let fin=false;
 const salir=()=>{if(fin)return;fin=true;p.style.opacity="0";setTimeout(()=>{p.remove();document.dispatchEvent(new Event("portadafin"))},700)};
-p.onclick=salir;setTimeout(salir,3000)})();
+p.onclick=salir})();
 </script>
 
 <canvas id="lake" aria-hidden="true"></canvas>
@@ -211,6 +210,10 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <h2 id="mt"></h2><div id="month"></div>
 </details>
 <div class="row" style="margin:8px 0"><button type="button" id="light">⚡ Modo light</button><button type="button" id="pixel">🕹️ Modo pixel art</button><button type="button" id="deluxe">✨ Modo deluxe</button></div>
+<details name="menu" class="sec"><summary>📖 Tutorial</summary>
+<p>Un recorrido corto por la app.</p>
+<div class="row"><button type="button" id="tutogo">Empezar</button></div>
+</details>
 <details name="menu" class="sec"><summary>🧘 Espacio consciente</summary>
 <p>Un rato para respirar, bajar un cambio y volver con calma.</p>
 <div class="row"><button type="button" id="mindgo">Entrar 🌙</button></div>
@@ -1471,7 +1474,7 @@ window.bgSync=(m,from)=>{
   pick(name);shareBg(name,from);
 };
 btns.forEach(b=>b.onclick=()=>{pick(b.dataset.bg);shareBg(b.dataset.bg)});
-let saved="lurxios";try{saved=localStorage.getItem("bg")||saved}catch(e){}
+let saved="canal";try{saved=localStorage.getItem("bg")||saved}catch(e){}
 pick(saved);
 })();
 </script>
@@ -1513,7 +1516,7 @@ window.dialSync=(m,from)=>{
 };
 b.forEach(x=>x.onclick=()=>{set(x.dataset.dial);share()});
 let n;try{n=localStorage.getItem("dialStyle")}catch(e){}
-set(n)})();
+set(n||"numeros")})();
 </script>
 <script>
 (()=>{
@@ -1815,6 +1818,41 @@ function frame(t){
 }
 const check=()=>{if(document.body.dataset.bg==="costa"&&!raf){if(!r)try{build()}catch(e){console.error(e);return}W=0;raf=requestAnimationFrame(frame)}};
 new MutationObserver(check).observe(document.body,{attributes:true,attributeFilter:["data-bg"]});check();
+})();
+</script>
+<style>
+#tuto#tuto{position:fixed!important;inset:0;z-index:98!important}
+#thole{position:absolute;border:3px solid #a8e6cf;border-radius:14px;box-shadow:0 0 0 200vmax #000b!important;pointer-events:none}
+#tbox{position:absolute;left:5%;right:5%;margin:auto;max-width:360px;padding:14px;border-radius:18px;background:#1d2b4a;color:#f4f8ff;text-align:center}
+#tbox button{margin:4px;padding:9px 16px;border-radius:14px;border:1px solid #fff5;background:#ffffff18;color:inherit;font:inherit}
+</style>
+<script>
+(()=>{
+const q=s=>document.querySelector(s);
+const P=[
+ ["#dial","Este es tu temporizador. Muestra cuánto falta."],
+ ["#go","Tocá Iniciar para arrancar un pomodoro de enfoque. Probalo después del recorrido."],
+ ["#reset","Reiniciar vuelve a poner el tiempo completo."],
+ ["#openzen","El Jardín Zen: ahí ves las plantas que vas desbloqueando."],
+ ["#full","Pantalla completa, para concentrarte sin distracciones."],
+ ["#pick","Elegí tu propia música para acompañar."],
+ ["#more","En los tres puntitos están los fondos, estilos, modos light, pixel art y deluxe, el Espacio consciente, la recuperación de pomodoros, la conexión entre dispositivos y tu registro."]];
+q("#tutogo").onclick=()=>{
+  q("#stats").close();
+  const t=document.createElement("div");t.id="tuto";t.innerHTML='<div id="thole"></div><div id="tbox"><p></p><button type="button">Salir</button><button type="button">Atrás</button><button type="button">Siguiente</button></div>';
+  document.body.appendChild(t);
+  const [out,back,next]=t.querySelectorAll("button"),hole=t.querySelector("#thole"),box=t.querySelector("#tbox");
+  const steps=P.filter(x=>{const e=q(x[0]);return e&&e.getClientRects().length});let i=0;
+  const end=()=>{removeEventListener("resize",draw);t.remove()};
+  const draw=()=>{const r=q(steps[i][0]).getBoundingClientRect(),s=hole.style;
+    s.left=r.left-6+"px";s.top=r.top-6+"px";s.width=r.width+12+"px";s.height=r.height+12+"px";
+    box.querySelector("p").textContent=(i+1)+"/"+steps.length+" · "+steps[i][1];
+    box.style.top=box.style.bottom="auto";
+    if(r.top+r.height/2<innerHeight/2)box.style.bottom="24px";else box.style.top="24px";
+    back.hidden=!i;next.textContent=i===steps.length-1?"¡Listo!":"Siguiente"};
+  out.onclick=end;back.onclick=()=>{i--;draw()};next.onclick=()=>{if(++i>=steps.length)end();else draw()};
+  addEventListener("resize",draw);draw();
+};
 })();
 </script>
 </body>
