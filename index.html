@@ -900,6 +900,27 @@ function showList(){
   if(!d.open)d.showModal();
 }
 $("#song").onclick=showList;
+// arrastrar una carpeta a la página (sin ventana de selección)
+async function walk(en,out){
+  if(en.isFile){
+    const f=await new Promise((ok,no)=>en.file(ok,no));
+    Object.defineProperty(f,"webkitRelativePath",{value:en.fullPath.slice(1)});out.push(f);return;
+  }
+  const r=en.createReader();
+  for(;;){
+    const part=await new Promise((ok,no)=>r.readEntries(ok,no));
+    if(!part.length)break;
+    for(const x of part)await walk(x,out);
+  }
+}
+addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault()});
+addEventListener("drop",async e=>{
+  if(!e.dataTransfer.types.includes("Files"))return;
+  e.preventDefault();
+  const entries=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean),files=[];
+  try{for(const en of entries)await walk(en,files)}catch(x){status("No pude leer esa carpeta.");return}
+  $("#songs").onchange({target:{files,value:""}});
+});
 if(matchMedia("(pointer:fine)").matches)$("#pick").title="Elegir canciones: entrá a la carpeta y apretá Ctrl+A"
 $("#mprev").onclick=()=>music("prev");$("#mplay").onclick=()=>music("play");$("#mnext").onclick=()=>music("next");
 function act(m){
