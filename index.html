@@ -203,6 +203,7 @@ d.querySelectorAll(".acc button").forEach(b=>b.onclick=async()=>{
 <span id="song" hidden></span>
 <button id="mprev" aria-label="Anterior" hidden>⏮&#xFE0E;</button><button id="mplay" aria-label="Reproducir o pausar" hidden></button><button id="mnext" aria-label="Siguiente" hidden>⏭&#xFE0E;</button>
 <input type="file" id="songs" accept="audio/*" multiple hidden>
+<input type="file" id="folderin" webkitdirectory multiple hidden>
 </div>
 <dialog id="songlist"><div></div><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="hello">
@@ -868,8 +869,18 @@ function hear(m,from){
   return false;
 }
 track.onplay=track.onpause=announce;track.onended=()=>playAt(pos+1);
-$("#pick").onclick=()=>$("#songs").click();
-$("#songs").onchange=e=>{
+$("#pick").onclick=()=>showList();
+// botones para cambiar la música, arriba de la lista
+function songMenu(){
+  const d=$("#songlist"),box=d.firstElementChild;box.textContent="";
+  [["📁 Elegir una carpeta","#folderin"],["🎵 Elegir canciones sueltas","#songs"]].forEach(([label,input])=>{
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.style.borderColor="var(--acc)";
+    b.onclick=()=>{d.close();$(input).click()};box.appendChild(b);
+  });
+  box.appendChild(document.createElement("hr"));
+  return box;
+}
+$("#songs").onchange=$("#folderin").onchange=e=>{
   const path=f=>f.webkitRelativePath||f.name;
   const f=[...e.target.files].filter(x=>x.type.startsWith("audio/")||/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(x.name))
     .sort((a,b)=>path(a).localeCompare(path(b),"es",{numeric:true}));
@@ -881,7 +892,7 @@ $("#songs").onchange=e=>{
 };
 function useSongs(f){list=f;playAt(0);if(f.length>1)showList()}
 function showFolders(dirs,all){
-  const d=$("#songlist"),box=d.firstElementChild;box.textContent="";
+  const d=$("#songlist"),box=songMenu();
   const add=(label,songs)=>{
     const b=document.createElement("button");b.textContent=label+" ("+songs.length+")";
     b.onclick=()=>{d.close();useSongs(songs)};box.appendChild(b);
@@ -891,8 +902,7 @@ function showFolders(dirs,all){
   if(!d.open)d.showModal();
 }
 function showList(){
-  if(!list.length)return;
-  const d=$("#songlist"),box=d.firstElementChild;box.textContent="";
+  const d=$("#songlist"),box=songMenu();
   list.forEach((f,i)=>{
     const b=document.createElement("button");b.textContent=f.name.replace(/\.[^.]+$/,"");
     b.setAttribute("aria-pressed",i===pos);b.onclick=()=>{d.close();playAt(i)};box.appendChild(b);
@@ -921,7 +931,7 @@ addEventListener("drop",async e=>{
   try{for(const en of entries)await walk(en,files)}catch(x){status("No pude leer esa carpeta.");return}
   $("#songs").onchange({target:{files,value:""}});
 });
-if(matchMedia("(pointer:fine)").matches)$("#pick").title="Elegir canciones: entrá a la carpeta y apretá Ctrl+A"
+if(matchMedia("(pointer:fine)").matches)$("#pick").title="Cambiar música"
 $("#mprev").onclick=()=>music("prev");$("#mplay").onclick=()=>music("play");$("#mnext").onclick=()=>music("next");
 function act(m){
   if(!host){const c=conns[0];if(c&&c.open)c.send(m);else status("Reconectando, probá de nuevo en unos segundos.");return}
